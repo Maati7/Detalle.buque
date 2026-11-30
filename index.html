@@ -578,6 +578,33 @@ body:not(.vdatos) #checks{display:none!important}
 .olist tr.sc td{color:var(--steel)}
 .olist tr.sc td.tb{font-weight:600;font-style:italic}
 .bcard .falt{margin-top:6px;font-size:14px;font-weight:600;color:#7A4E00;background:var(--amber-bg);border-radius:8px;padding:3px 8px;display:inline-block}
+.mlbox{margin:auto;width:min(1080px,100%);max-height:100%;overflow:auto;background:var(--card);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.mlh{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--card);z-index:1}
+.mlh h3{margin:0;font:700 26px/1 "Barlow Condensed",sans-serif;margin-right:auto}
+.mlg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;padding:16px 20px 20px}
+.mlf .lab2{font-size:13px;color:var(--steel);font-weight:600;margin:12px 0 5px;display:flex;align-items:baseline;gap:8px}
+.mlf .lab2:first-child{margin-top:0}
+.mlf .lab2 small{font-weight:400}
+.mlf .lab2 .link{margin-left:auto;font-size:13px}
+.mlf input,.mlf textarea{font:500 16px Barlow,sans-serif;color:var(--ink);border:1.5px solid var(--rule);border-radius:10px;padding:8px 10px;width:100%;min-width:0;background:#fff;resize:vertical}
+.mlf .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mlf .eqr{display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:start;margin-bottom:6px}
+.mlf .eqr b{padding-top:9px}
+.mlf .eqr textarea{min-height:40px;height:40px}
+.mlf .auto{font-size:13px;color:var(--steel);background:var(--paper);border-radius:10px;padding:8px 10px;line-height:1.45}
+.mlsub{background:var(--paper);border:1px solid var(--rule);border-bottom:0;border-radius:12px 12px 0 0;padding:8px 12px}
+.mlsub small{display:block;font-size:12px;color:var(--steel)}
+.mlsub b{font-size:15px}
+#mlTxt{width:100%;min-height:440px;border:1px solid var(--rule);border-radius:0 0 12px 12px;padding:12px 14px;font:400 15px/1.55 Barlow,sans-serif;color:var(--ink);resize:vertical}
+#mlTxt:focus{outline:none;border-color:var(--harbor-2)}
+.mlbar{display:flex;gap:12px;align-items:center;margin-top:10px}
+.mlhint{font-size:13px;color:var(--steel);margin:8px 0 0}
+.otl>div{display:flex;flex-wrap:wrap;align-items:center}
+.otl>div>.r{flex:1;min-width:0}
+.otl>div>.ed{flex-basis:100%}
+.otl .omail{border:1px solid var(--rule);background:#fff;border-radius:7px;padding:2px 7px;font-size:13px;color:var(--harbor);cursor:pointer;margin-left:6px}
+.otl .omail:hover{border-color:var(--harbor)}
+@media (max-width:900px){.mlg{grid-template-columns:minmax(0,1fr)}#mlTxt{min-height:300px}.mlf .row2{grid-template-columns:1fr 1fr}}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--harbor-2);outline-offset:2px}
 </style>
@@ -686,7 +713,7 @@ body:not(.vdatos) #checks{display:none!important}
               </div>
               <div class="obyexp" id="otByExp" hidden></div>
               <div class="orow2"><label>Observaciones<input id="otObs" placeholder="opcional"></label><label>Manos<input id="otManos" inputmode="numeric" placeholder="—"></label></div>
-              <div class="obar"><button class="btn" id="otSave">Guardar turno</button><button class="btn alt" id="otSaveCq">Guardar y ver el cuadro</button><button type="button" class="btn alt" id="otSin" hidden>No hubo carga en este turno</button><button type="button" class="link odel" id="otDel" hidden>Borrar este turno</button><span class="ohint">Enter pasa a la bodega siguiente</span></div>
+              <div class="obar"><button class="btn" id="otSave">Guardar turno</button><button class="btn alt" id="otSaveCq">Guardar y ver el cuadro</button><button class="btn alt" id="otSaveMail">✉ Guardar y armar el mail</button><button type="button" class="btn alt" id="otSin" hidden>No hubo carga en este turno</button><button type="button" class="link odel" id="otDel" hidden>Borrar este turno</button><span class="ohint">Enter pasa a la bodega siguiente</span></div>
               <div class="olist" id="otList"></div>
             </div>
             <div id="opPD" hidden>
@@ -832,6 +859,20 @@ body:not(.vdatos) #checks{display:none!important}
     <div class="borrar"><button class="link" id="borrar">Borrar este buque</button></div>
   </main>
   <div class="toast" id="toast" hidden role="status"></div>
+  <div class="modal" id="mlModal" hidden role="dialog" aria-modal="true" aria-labelledby="mlTit">
+    <div class="mlbox">
+      <header class="mlh"><h3 id="mlTit">Informe para el mail</h3><button type="button" class="mx" id="mlClose" aria-label="Cerrar">✕</button></header>
+      <div class="mlg">
+        <div class="mlf" id="mlFields"></div>
+        <div class="mlp">
+          <div class="mlsub"><small>Asunto del hilo</small><b id="mlAsunto"></b></div>
+          <textarea id="mlTxt" aria-label="Texto del mail" spellcheck="false"></textarea>
+          <div class="mlbar"><button type="button" class="btn" id="mlCopy">Copiar informe</button><button type="button" class="link" id="mlRe" hidden>Volver a armarlo con los datos</button></div>
+          <p class="mlhint">Pegalo con «Responder a todos» en el hilo del buque. Podés corregir el texto antes de copiarlo.</p>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="modal" id="nbModal" hidden role="dialog" aria-modal="true" aria-labelledby="nbTit">
     <form class="nbbox" id="nbForm" autocomplete="off">
       <h3 id="nbTit">Nuevo buque</h3>
@@ -2639,6 +2680,7 @@ function renderTimeline(){
     r.setAttribute('aria-expanded',op.edit===id);
     r.addEventListener('click',()=>{op.edit=op.edit===id?null:id;renderTimeline();if(op.edit===id){const i=w.querySelector('.ed input');if(i)i.focus();}});
     w.appendChild(r);
+    if(tiene&&MAIL_HITO[id]){const m=document.createElement('button');m.type='button';m.className='omail';m.textContent='✉ Mail';m.title='Texto para el mail';m.setAttribute('aria-label',`Texto para el mail: ${lab}`);m.addEventListener('click',()=>abrirMailHito(id));w.appendChild(m);}
     if(op.edit===id){
       const ed=document.createElement('div');ed.className='ed';
       ed.innerHTML=`<input type="date" aria-label="${lab} fecha"><input aria-label="${lab} hora"><div class="b"><button type="button" class="btn">Ahora</button><button type="button" class="btn alt">Listo</button>${tiene?'<button type="button" class="link" style="margin-left:auto;color:var(--bad)">Borrar</button>':''}</div>`;
@@ -2761,9 +2803,10 @@ function guardarTurno(verCuadro){
   recalcTurnos();renderTurnosEdit();refresh();guardar();
   d.ex=true;pintarTurno();
   toastUndo(`Turno ${d.t} del ${fdm(d.f)} guardado: ${fmtTons(t.total)} t`,()=>{state.d.turnos=antes;recalcTurnos();renderTurnosEdit();refresh();guardar();cargarBorrador(d.f,d.t);});
-  if(verCuadro)abrirCuadroTurno(t);
+  if(verCuadro==='mail')abrirMailTurno(t);else if(verCuadro)abrirCuadroTurno(t);
 }
 $('otSave').addEventListener('click',()=>guardarTurno(false));
+$('otSaveMail').addEventListener('click',()=>guardarTurno('mail'));
 $('otSin').addEventListener('click',()=>{const d=op.t;if(buscarTurno(d.f,d.t))return;
   const t={fecha:d.f,turno:d.t,tons:[],total:0,manos:null,exp:'',obs:S(d.obs)||'Sin carga',sinCarga:true};state.d.turnos.push(t);
   recalcTurnos();renderTurnosEdit();refresh();guardar();d.ex=true;pintarTurno();
@@ -2789,7 +2832,7 @@ function renderListaTurnos(){
       return;}
     const t=it.t;bordo+=t.total;const nxi=items[i+1],nx=nxi?(nxi.t||{fecha:nxi.g.f}):null;
     const tb=b=>{const x=t.tons.find(y=>y.bodega===b);if(x)totB[b]=(totB[b]||0)+x.tons;return x?x.tons:0;};
-    rows+=`<tr class="t${t.total?'':' sc'}${claveT(t.fecha,t.turno)===cur?' on':''}" data-f="${t.fecha}" data-t="${esc(turnoNorm(t.turno))}" title="Tocá para corregir este turno"><td>${fdm(t.fecha)}</td><td>${esc(turnoNorm(t.turno))}</td>${multi?`<td class="e">${esc(S(t.exp)||expsBuque()[0])}</td>`:''}${Array.from({length:B},(_,k)=>celda(tb(k+1))).join('')}<td class="tb">${t.total?fmtTons(t.total):'Sin carga'}</td><td>${fmtTons(bordo)}</td><td><div class="ac"><button type="button" data-ed>Editar</button>${t.total?'<button type="button" data-cq>Cuadro</button>':''}</div></td></tr>`;
+    rows+=`<tr class="t${t.total?'':' sc'}${claveT(t.fecha,t.turno)===cur?' on':''}" data-f="${t.fecha}" data-t="${esc(turnoNorm(t.turno))}" title="Tocá para corregir este turno"><td>${fdm(t.fecha)}</td><td>${esc(turnoNorm(t.turno))}</td>${multi?`<td class="e">${esc(S(t.exp)||expsBuque()[0])}</td>`:''}${Array.from({length:B},(_,k)=>celda(tb(k+1))).join('')}<td class="tb">${t.total?fmtTons(t.total):'Sin carga'}</td><td>${fmtTons(bordo)}</td><td><div class="ac"><button type="button" data-ed>Editar</button>${t.total?'<button type="button" data-cq>Cuadro</button><button type="button" data-ml>Mail</button>':''}</div></td></tr>`;
     if(!nx||nx.fecha!==t.fecha){const dia=ts.filter(x=>x.fecha===t.fecha).reduce((s,x)=>s+x.total,0);
       rows+=`<tr class="d"><td colspan="${2+(multi?1:0)+B}">Total del ${fdm(t.fecha)}</td><td>${fmtTons(dia)}</td><td colspan="2"></td></tr>`;}});
   rows+=`<tr class="g"><td colspan="${2+(multi?1:0)}">Por bodega</td>${Array.from({length:B},(_,k)=>celda(totB[k+1])).join('')}<td>${fmtTons(bordo)}</td><td colspan="2"></td></tr>`;
@@ -2798,6 +2841,7 @@ function renderListaTurnos(){
 }
 $('otList').addEventListener('click',e=>{const tr=e.target.closest('tr.t');if(!tr)return;const t=buscarTurno(tr.dataset.f,tr.dataset.t);
   if(e.target.closest('[data-cq]')){if(t)abrirCuadroTurno(t);return;}
+  if(e.target.closest('[data-ml]')){if(t)abrirMailTurno(t);return;}
   cargarBorrador(tr.dataset.f,tr.dataset.t);$('opPanel').scrollIntoView({behavior:'smooth',block:'start'});
   setTimeout(()=>{const i=$('otBods').querySelector('.obod.on input');if(i)i.focus({preventScroll:true});},300);});
 $('otSaveCq').addEventListener('click',()=>guardarTurno(true));
@@ -3049,5 +3093,100 @@ $('docNotaVer').addEventListener('click',()=>previa('nota'));$('docNotaDl').addE
 $('docCuaVer').addEventListener('click',()=>previa('nota',1));$('docCuaDl').addEventListener('click',()=>{const c=cuadro();if(!c.est||!c.efe){toast('Faltan horarios para el cuadro.');irAlDato(!c.est?'zarpo':'finalizo');return;}descargar('cuadro',1);});
 $('docLisBtn').addEventListener('click',()=>{const o=$('docLisBox').hidden;$('docLisBox').hidden=!o;$('docLisBtn').setAttribute('aria-expanded',o);$('docLisBtn').textContent=o?'Cerrar listado':'Abrir listado';if(o){refresh();$('docLisBox').scrollIntoView({behavior:'smooth',block:'start'});}});
 $('docImport').addEventListener('click',()=>$('completar').click());
+
+/* ================= textos para el mail ================= */
+const firmaMail=()=>store.get('firmaMail','');
+const asuntoMail=()=>{const v=state.v,u=S(v.unidad).replace(/^u\.?\s*/i,'').toUpperCase();return `M/V ${S(v.buque).toUpperCase()}${u?` (U ${u})`:''}${expsBuque().length?' '+expsBuque().join(' / '):''}${S(v.cereal)?` (${S(v.cereal).toUpperCase()})`:''}`;};
+const yList=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' y '+l[l.length-1];
+const tn=n=>fmtTons(n)+' tn';
+const rangoTurno=t=>{const m=/(\d{1,2})\D+(\d{1,2})/.exec(turnoNorm(t.turno));return m?[+m[1]*60,+m[2]*60]:[0,1440];};
+const hmTxt=hh=>S(hh)+' hs';
+const MAIL_HITO={atraco:1,habilitado:1,comenzo:1,finalizo:1,zarpo:1};
+const FRASE_HITO={atraco:'Atracó a las',habilitado:'Habilitó bodegas',comenzo:'Comenzó el embarque a las',finalizo:'Finalizó el embarque a las',zarpo:'Zarpó a las'};
+function informeTurno(t){
+  const v=state.v,ord=turnosOrden(),i=ord.indexOf(t),bordo=ord.slice(0,i+1).reduce((s,x)=>s+x.total,0);
+  const [a,b]=rangoTurno(t),L=[];
+  L.push(`TURNO ${turnoNorm(t.turno).replace(' a ','/')} HS`);
+  L.push(bordo===t.total?`Total del turno y a bordo: ${tn(t.total)}`:`Total del turno: ${tn(t.total)} / A bordo: ${tn(bordo)}`);
+  if(expsBuque().length>1)L.push(`Exportador del turno: ${S(t.exp).toUpperCase()||expsBuque()[0]}`);
+  const manos=t.manos!=null&&t.manos!==''?t.manos:null,cin=S(t.cintas);
+  if(manos!=null||cin)L.push([manos!=null?`${manos} manos nombradas`:'',cin?`operó con ${cin} cintas`:''].filter(Boolean).join(' y '));
+  const dem=state.d.demList.filter(x=>x.on!==false&&x.fecha===t.fecha&&x.desde&&toMin(x.desde)>=a&&toMin(x.desde)<b).sort((x,y)=>toMin(x.desde)-toMin(y.desde));
+  if(dem.length){L.push('Demoras:');dem.forEach(x=>{const m=S(x.motivo);L.push(`De ${hmTxt(x.desde)} a ${x.live?'(en curso)':hmTxt(x.hasta)}${m?', '+m:''}.`);});}
+  const obs=[];
+  Object.keys(FRASE_HITO).forEach(id=>{if(v[id+'_f']===t.fecha&&v[id+'_h']){const m=toMin(v[id+'_h']);if(m>=a&&m<b)obs.push([m,`${FRASE_HITO[id]} ${hmTxt(v[id+'_h'])}.`]);}});
+  obs.sort((x,y)=>x[0]-y[0]);
+  const bods=t.tons.map(x=>x.bodega);
+  if(obs.length||bods.length||S(t.obs)){L.push('Observación:');obs.forEach(x=>L.push(x[1]));
+    if(bods.length)L.push(`Operó el turno en ${bods.length>1?'bodegas':'bodega'} ${yList(bods.map(String))}.`);
+    if(S(t.obs))L.push(S(t.obs));}
+  const eq=t.equipos||{},eqL=bods.filter(x=>S(eq[x])).map(x=>`#${x} ${S(eq[x])}`);
+  if(eqL.length){L.push('Operamos con');eqL.forEach(x=>L.push(x));}
+  const plano=numTons(v.planoTotal);
+  if(plano){const cal=S(v.caladoPlano);L.push(`Restan por plano de carga ${tn(plano-bordo)}, (plano por ${tn(plano)}${cal?`, calado del plano ${cal}${/m\s*$/i.test(cal)?'':' m'}`:''})`);}
+  if(S(v.etf))L.push(`Etf: ${S(v.etf)}`);
+  L.push('','Atte. '+(firmaMail()||'…'));
+  return L.join('\n');
+}
+function informeHito(id){
+  const v=state.v,f=v[id+'_f'],hh=v[id+'_h'],ord=turnosOrden(),L=[];
+  const cuando=`${f&&f!==fechaHoy()?fdm(f)+' ':''}${hmTxt(hh)}`;
+  if(id==='atraco')L.push('ATRAQUE',`Atracó ${cuando}.`);
+  if(id==='habilitado')L.push('HABILITACIÓN DE BODEGAS',`Habilitó bodegas ${cuando}${S(v.control)?', '+S(v.control):''}.`);
+  if(id==='comenzo'){const t0=ord.find(x=>x.total>0),man=t0&&t0.manos!=null?t0.manos:(op.t&&S(op.t.manos)?op.t.manos:null);
+    const bods=t0?t0.tons.map(x=>x.bodega):(op.t?[...op.t.on].sort((a,b)=>a-b):[]);
+    L.push('COMIENZO DE EMBARQUE',`Comenzó embarque ${cuando}${man!=null?`, ${man} manos nombradas`:''}${bods.length?` para ${bods.length>1?'las bodegas':'la bodega'} ${yList(bods.map(String))}`:''}.`);}
+  if(id==='finalizo'){L.push('FIN DE EMBARQUE',`Finalizó el embarque ${cuando}.`,`Total a bordo: ${tn(state.d.total||0)}`);
+    const exps=expsBuque();if(exps.length>1){const por={};exps.forEach(x=>por[x]=0);state.d.turnos.forEach(t=>{const e=S(t.exp).toUpperCase()||exps[0];por[e]=(por[e]||0)+t.total;});L.push(...Object.entries(por).filter(([,n])=>n).map(([e,n])=>`${e}: ${tn(n)}`));}}
+  if(id==='zarpo')L.push('ZARPADA',`Zarpó ${cuando}.`);
+  L.push('','Atte. '+(firmaMail()||'…'));
+  return L.join('\n');
+}
+let ml={gen:null,editado:false};
+function regenerarMail(){if(!ml.gen||ml.editado)return;$('mlTxt').value=ml.gen();}
+$('mlTxt').addEventListener('input',()=>{ml.editado=true;$('mlRe').hidden=false;});
+$('mlRe').addEventListener('click',()=>{ml.editado=false;$('mlRe').hidden=true;regenerarMail();});
+function campoFirma(host){
+  const d=document.createElement('div');d.innerHTML='<div class="lab2">Firma <small>· queda guardada en esta computadora</small></div><input id="mlFirma" placeholder="ej. Cjp" autocomplete="off">';
+  host.appendChild(d);const i=d.querySelector('input');i.value=firmaMail();i.addEventListener('input',()=>{store.set('firmaMail',S(i.value));regenerarMail();});
+}
+function abrirMl(tit,gen){
+  ml={gen,editado:false};$('mlTit').textContent=tit;$('mlAsunto').textContent=asuntoMail();$('mlRe').hidden=true;regenerarMail();
+  $('mlModal').hidden=false;document.body.style.overflow='hidden';
+  setTimeout(()=>{const i=$('mlFields').querySelector('input,textarea');if(i)i.focus();},40);
+}
+function cerrarMl(){$('mlModal').hidden=true;if(!op.open)document.body.style.overflow='';ml.gen=null;}
+$('mlClose').addEventListener('click',cerrarMl);
+$('mlModal').addEventListener('click',e=>{if(e.target.id==='mlModal')cerrarMl();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mlModal').hidden)cerrarMl();});
+$('mlCopy').addEventListener('click',async()=>{const ok=await copiarTexto($('mlTxt').value);const b=$('mlCopy');b.textContent=ok?'¡Copiado!':'No se pudo copiar';setTimeout(()=>b.textContent='Copiar informe',2000);
+  if(ok&&!firmaMail())toast('Tip: poné tu firma a la izquierda y queda guardada para los próximos.');});
+function abrirMailTurno(t){
+  const host=$('mlFields');host.innerHTML='';const bods=t.tons.map(x=>x.bodega);
+  const prev=turnosOrden().filter(x=>claveOrden(x)<claveOrden(t)).reverse().find(x=>x.equipos&&Object.values(x.equipos).some(S));
+  const upd=()=>{refresh();regenerarMail();};
+  const a=document.createElement('div');
+  a.innerHTML=`<div class="row2"><div><div class="lab2">Manos nombradas</div><input id="mlManos" inputmode="numeric" placeholder="—"></div><div><div class="lab2">Cintas con las que operó</div><input id="mlCintas" inputmode="numeric" placeholder="—"></div></div>
+    <div class="lab2">Caños y balanzas por bodega <small>· como lo escriben hoy</small>${prev?'<button type="button" class="link" id="mlPrev">Copiar los del turno anterior</button>':''}</div><div id="mlEq"></div>
+    <div class="lab2">Observación <small>(opcional)</small></div><textarea id="mlObs" rows="2" placeholder="ej. control demoró la habilitación"></textarea>`;
+  host.appendChild(a);
+  $('mlManos').value=t.manos??'';$('mlManos').addEventListener('input',e=>{const n=parseInt(e.target.value);t.manos=isNaN(n)?null:n;upd();});
+  $('mlCintas').value=S(t.cintas);$('mlCintas').addEventListener('input',e=>{t.cintas=S(e.target.value);upd();});
+  $('mlObs').value=S(t.obs);$('mlObs').addEventListener('input',e=>{t.obs=e.target.value;upd();});
+  const eqH=$('mlEq');const pintaEq=()=>{eqH.innerHTML='';t.equipos=t.equipos||{};
+    bods.forEach(b=>{const r=document.createElement('div');r.className='eqr';r.innerHTML=`<b>#${b}</b><textarea aria-label="Caños y balanzas bodega ${b}" placeholder="${esc(prev&&S(prev.equipos[b])?S(prev.equipos[b]):'ej. caño 2 NE2 CE3 BZA3 CE2')}"></textarea>`;
+      const ta=r.querySelector('textarea');ta.value=S(t.equipos[b]);ta.addEventListener('input',()=>{t.equipos[b]=ta.value;upd();});eqH.appendChild(r);});};
+  pintaEq();
+  if(prev)$('mlPrev').addEventListener('click',()=>{t.equipos=t.equipos||{};bods.forEach(b=>{if(S(prev.equipos[b]))t.equipos[b]=prev.equipos[b];});pintaEq();upd();});
+  const au=document.createElement('div');au.innerHTML='<div class="lab2">Sale solo de lo cargado</div><div class="auto">Total del turno y a bordo, demoras del turno, horarios que cayeron en el turno (habilitó, comenzó, finalizó…), bodegas que operaron, restan por plano, plano, calado y ETF.</div>';host.appendChild(au);
+  campoFirma(host);
+  abrirMl(`Mail del turno ${turnoNorm(t.turno)} · ${fdm(t.fecha)}`,()=>informeTurno(t));
+}
+function abrirMailHito(id){
+  const host=$('mlFields');host.innerHTML='';
+  const au=document.createElement('div');au.innerHTML=`<div class="lab2">Sale solo de lo cargado</div><div class="auto">${id==='comenzo'?'Hora de comienzo, manos y bodegas del primer turno (o de lo que esté marcado en «Cargar turno»).':id==='finalizo'?'Hora de fin y total a bordo (por exportador si hay más de uno).':'Fecha y hora cargadas en Horarios.'} Si hace falta, corregí el texto a la derecha antes de copiarlo.</div>`;
+  host.appendChild(au);campoFirma(host);
+  abrirMl(`Mail: ${(HITOS.find(x=>x[0]===id)||[,id])[1]}`,()=>informeHito(id));
+}
 </script>
 </body></html>
