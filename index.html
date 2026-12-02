@@ -340,6 +340,17 @@ body:not(.vdatos) #checks{display:none!important}
 .oexp button.on{border-color:var(--harbor);background:#EEF5FB;color:var(--harbor)}
 .obyexp{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--steel)}
 .obyexp b{color:var(--ink)}
+.ocert{margin-top:10px;border:1px solid var(--rule);border-radius:10px;overflow:hidden;font-size:14px}
+.ocert table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.ocert th{background:var(--paper);color:var(--steel);font-weight:600;text-align:right;padding:5px 10px;white-space:nowrap}
+.ocert td{padding:4px 10px;text-align:right;border-top:1px solid var(--rule);white-space:nowrap}
+.ocert th:first-child,.ocert td:first-child{text-align:left}
+.ocert td b{font:700 18px "Barlow Condensed",sans-serif}
+.ocert input{width:100px;text-align:right;border:1.5px solid var(--rule);border-radius:8px;padding:4px 8px;font:600 15px Barlow,sans-serif;background:#fff}
+.ocert input:focus{outline:none;border-color:var(--harbor-2)}
+.ocert .neg{color:var(--bad)}
+.df .ocert input{width:130px;height:auto;padding:5px 9px;font-size:15px;border-radius:8px}
+.ocert caption{caption-side:bottom;text-align:left;padding:5px 10px;color:var(--steel);font-size:12.5px;background:var(--paper);border-top:1px solid var(--rule)}
 .dgrid2{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;margin-top:16px;align-items:start}
 .dsecs{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:4px 0;position:sticky;top:12px}
 .dsecs button{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--rule);background:transparent;padding:12px 16px;font:600 16px Barlow,sans-serif;color:var(--ink);cursor:pointer;text-align:left;border-left:4px solid transparent}
@@ -717,7 +728,7 @@ body:not(.vdatos) #checks{display:none!important}
                 <div><small>Grano por plano</small><input id="otPlano" inputmode="decimal" placeholder="cargar" aria-label="Grano total por plano"></div>
                 <div><small>Restan por plano</small><b id="otRestan">—</b></div>
               </div>
-              <div class="obyexp" id="otByExp" hidden></div><div class="obyexp" id="otByCer" hidden></div>
+              <div class="obyexp" id="otByExp" hidden></div><div class="ocert" id="otByCer" hidden></div>
               <div class="orow2"><label>Observaciones<input id="otObs" placeholder="opcional"></label><label>Manos<input id="otManos" inputmode="numeric" placeholder="—"></label></div>
               <div class="obar"><button class="btn" id="otSave">Guardar turno</button><button class="btn alt" id="otSaveCq">Guardar y ver el cuadro</button><button class="btn alt" id="otSaveMail">✉ Guardar y armar el mail</button><button type="button" class="btn alt" id="otSin" hidden>No hubo carga en este turno</button><button type="button" class="link odel" id="otDel" hidden>Borrar este turno</button><span class="ohint">Enter pasa a la bodega siguiente</span></div>
               <div class="olist" id="otList"></div>
@@ -2551,7 +2562,9 @@ function dibujarCuadroTurno(t){
   const v=state.v,B=state.nBod||7,{acc,total}=acumHasta(t),uni=S(v.unidad).replace(/^u\.?\s*/i,'').toUpperCase();
   const plano=numTons(v.planoTotal);
   const W=760,c1=150,c2=340,X=20,rh=46,k=2;
-  const filasInf=[['EXPORTADOR',S(t.exp)||S(v.exportador)],['CEREAL',multiCer()?[...cerealesTurnoTxt(t)].map(([c,g])=>`${c} ${g.b.map(b=>'#'+b).join(' ')}`).join(' / '):S(v.cereal).toUpperCase()],['GRANO TOTAL POR PLANO',plano?fmtTons(plano):''],['RESTAN POR PLANO',plano?fmtTons(plano-total):''],
+  const filasInf=[['EXPORTADOR',S(t.exp)||S(v.exportador)],['CEREAL',multiCer()?[...cerealesTurnoTxt(t)].map(([c,g])=>`${c} ${g.b.map(b=>'#'+b).join(' ')}`).join(' / '):S(v.cereal).toUpperCase()],...(()=>{const pc=multiCer()?cerealesBuque().filter(c=>planoDe(c)):[];if(!pc.length)return [['GRANO TOTAL POR PLANO',plano?fmtTons(plano):''],['RESTAN POR PLANO',plano?fmtTons(plano-total):'']];
+      const ord=turnosOrden(),por=porCereal(ord.slice(0,ord.indexOf(t)+1));
+      return [['GRANO TOTAL POR PLANO',(plano?fmtTons(plano)+'  ':'')+'('+pc.map(c=>`${c} ${fmtTons(planoDe(c))}`).join(' / ')+')'],['RESTAN POR PLANO',restanCerTxt(por,'')]];})(),
     ['CALADO DEL PLANO',S(v.caladoPlano)],['CORTO CARGA',S(v.cortoCarga)],['ETF',S(v.etf)]];
   const nFil=2+B+1,H=X*2+rh*nFil+rh*filasInf.length+rh*2.2;
   const cv=document.createElement('canvas');cv.width=W*k;cv.height=H*k;const x=cv.getContext('2d');x.scale(k,k);
@@ -2635,13 +2648,21 @@ const MOTIVOS=[['Lluvia','no operó por lluvia'],['Espera de carga','espera de c
   ['Corte de luz','no operó por corte de luz'],['Orden del control','no operó por orden del control'],['Lectura y cálculo','lectura y cálculo'],['Otro…','']];
 let op={panel:'turno',open:false,t:null,edit:null,mot:null};
 /* más de un cereal: TRIGO MAIZ, TRIGO / MAÍZ, etc. */
-function cerealesBuque(){const raw=S(state.v.cereal).toUpperCase();if(!raw)return [];
+function cerealesBuque(){return parseCereales(state.v.cereal);}
+function parseCereales(txt){const raw=S(txt).toUpperCase();if(!raw)return [];
   const known=CEREALES.map(x=>[x,nt(x)]).sort((a,b)=>b[1].length-a[1].length),out=[];
   raw.split(/\s*[\/,;+]\s*|\s+Y\s+|\s+-\s+/).map(S).filter(Boolean).forEach(p=>{let w=nt(p),parts=[];
     while(w){const k=known.find(([,n])=>w===n||w.startsWith(n+' '));if(!k){parts=null;break;}parts.push(k[0]);w=w.slice(k[1].length).trim();}
     if(parts&&parts.length)out.push(...parts);else out.push(p);});
   return [...new Set(out)];}
 const multiCer=()=>cerealesBuque().length>1;
+const setCereales=l=>{state.v.cereal=[...new Set(l.flatMap(x=>parseCereales(x)))].join(' / ');};
+const kPlano=c=>'plano_'+nt(c).replace(/[^a-z0-9]+/g,'_');
+const planoDe=c=>numTons(state.v[kPlano(c)]);
+const nAR0=n=>String(Math.round(n*100)/100).replace('.',',');
+function syncPlanoTotal(){const l=cerealesBuque();if(l.length<2)return;const ps=l.map(planoDe);if(ps.some(x=>x))state.v.planoTotal=nAR0(ps.reduce((s,x)=>s+(x||0),0));}
+/* texto "TRIGO 1.234 tn / MAÍZ 2.345 tn" de lo que resta por plano, con lo que hay a bordo en 'por' */
+function restanCerTxt(por,u){const l=cerealesBuque().filter(c=>planoDe(c));return l.map(c=>`${c} ${fmtTons(planoDe(c)-(por.get(c)||0))}${u}`).join(' / ');}
 const cerDe=x=>{const l=cerealesBuque();const c=S(x&&x.cer).toUpperCase();return l.find(y=>nt(y)===nt(c))||l[0]||S(state.v.cereal).toUpperCase();};
 const cerIdx=c=>Math.max(0,cerealesBuque().indexOf(c));
 function porCereal(turnos){const m=new Map(cerealesBuque().map(c=>[c,0]));(turnos||[]).forEach(t=>t.tons.forEach(x=>{const c=cerDe(x);m.set(c,(m.get(c)||0)+x.tons);}));return m;}
@@ -2809,7 +2830,12 @@ function sumasTurno(){
   const cers=cerealesBuque();$('otByCer').hidden=cers.length<2;
   if(cers.length>1){const otros=state.d.turnos.filter(t=>claveT(t.fecha,t.turno)!==k),por=porCereal(otros),tur=new Map(cers.map(c=>[c,0]));
     for(const b of d.on){const v=d.vals[b]||0,c=d.cer[b]||cers[0];tur.set(c,(tur.get(c)||0)+v);por.set(c,(por.get(c)||0)+v);}
-    $('otByCer').innerHTML='<span>Por cereal (turno · a bordo):</span>'+cers.map(c=>`<span>${esc(c)} <b>${fmtTons(tur.get(c))} t</b> · ${fmtTons(por.get(c))} t</span>`).join('');}
+    const box=$('otByCer');op.porCer=por;
+    if(box.contains(document.activeElement)){box.querySelectorAll('tr[data-c]').forEach(r=>{const c=r.dataset.c,pl=planoDe(c),[t1,t2]=r.querySelectorAll('td.n');t1.textContent=fmtTons(tur.get(c))+' t';t2.textContent=fmtTons(por.get(c))+' t';
+      const [ip,ir]=r.querySelectorAll('input');if(document.activeElement!==ir){ir.value=pl?nAR0(pl-por.get(c)):'';ir.classList.toggle('neg',pl&&pl<por.get(c));}if(document.activeElement!==ip)ip.value=S(state.v[kPlano(c)]);});}
+    else box.innerHTML=`<table><thead><tr><th>Cereal</th><th>Turno</th><th>A bordo</th><th>Por plano</th><th>Falta cargar</th></tr></thead><tbody>${cers.map(c=>{const pl=planoDe(c);
+      return `<tr data-c="${esc(c)}"><td><b>${esc(c)}</b></td><td class="n">${fmtTons(tur.get(c))} t</td><td class="n">${fmtTons(por.get(c))} t</td><td><input inputmode="decimal" data-k="p" placeholder="cargar" aria-label="Plano de ${esc(c)}" value="${esc(S(state.v[kPlano(c)]))}"></td><td><input inputmode="decimal" data-k="r" placeholder="—" aria-label="Falta cargar de ${esc(c)}" class="${pl&&pl<por.get(c)?'neg':''}" value="${pl?nAR0(pl-por.get(c)):''}"></td></tr>`;}).join('')}</tbody>
+      <caption>Poné el plano de cada cereal o directamente cuánto falta cargar: el otro se calcula solo.</caption></table>`;}
   const exps=expsBuque();$('otByExp').hidden=exps.length<2;
   if(exps.length>1){const por={};exps.forEach(x=>por[x]=0);
     for(const t of state.d.turnos){if(claveT(t.fecha,t.turno)===k)continue;const e=S(t.exp).toUpperCase()||exps[0];por[e]=(por[e]||0)+t.total;}
@@ -2824,6 +2850,10 @@ $('otFecha').addEventListener('change',e=>{if(e.target.value)cargarBorrador(e.ta
 $('otObs').addEventListener('input',e=>{op.t.obs=e.target.value;});
 $('otManos').addEventListener('input',e=>{op.t.manos=e.target.value;});
 $('otPlano').addEventListener('change',e=>{state.v.planoTotal=S(e.target.value);refresh();sumasTurno();});
+$('otByCer').addEventListener('change',e=>{const i=e.target.closest('input[data-k]');if(!i)return;const c=i.closest('tr').dataset.c,v=S(i.value);
+  if(i.dataset.k==='p')state.v[kPlano(c)]=v;else{const n=numTons(v);state.v[kPlano(c)]=v===''?'':nAR0((n||0)+((op.porCer&&op.porCer.get(c))||0));}
+  syncPlanoTotal();refresh();i.blur();$('otByCer').innerHTML='';sumasTurno();});
+$('otByCer').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();e.target.blur();}});
 function guardarTurno(verCuadro){
   const d=op.t,mc=multiCer(),cers=cerealesBuque(),tons=[...d.on].filter(b=>d.vals[b]).sort((a,b)=>a-b).map(b=>mc?{bodega:b,tons:d.vals[b],cer:(d.cer||{})[b]||cers[0]}:{bodega:b,tons:d.vals[b]});
   let t=buscarTurno(d.f,d.t);
@@ -3062,6 +3092,17 @@ function renderSec(forzar){
     if(id==='unidad'){
       box.innerHTML=`<span class="l">${lab}</span><div class="dseg" role="group">${['VI','VII'].map(u=>`<button type="button" data-u="${u}" class="${S(v.unidad).toUpperCase().replace(/^U\.?\s*/,'')===u?'on':''}">U ${u}</button>`).join('')}</div>`;
       box.querySelector('.dseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setV('unidad',b.dataset.u);box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));});
+    }else if(id==='cereal'){
+      box.innerHTML=`<span class="l">Cereal <small>· si carga más de uno, agregalos todos</small></span><div class="dchips"></div>`;
+      const ch=box.querySelector('.dchips');
+      const pinta=()=>{const l=cerealesBuque();ch.innerHTML=l.map(x=>`<button type="button" class="tag" data-x="${esc(x)}" aria-label="Quitar ${esc(x)}">${esc(x)} ✕</button>`).join('')+
+        `<input placeholder="+ Agregar" aria-label="Agregar cereal">`+[...new Set(CEREALES.concat(sugerencias('cereal',CEREALES).flatMap(parseCereales)))].filter(x=>!l.includes(x)).map(x=>`<button type="button" data-a="${esc(x)}">${esc(x)}</button>`).join('');
+        const inp=ch.querySelector('input');const add=()=>{if(S(inp.value)){setCereales([...cerealesBuque(),inp.value]);refresh();pinta();}};
+        inp.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==',')return;e.preventDefault();add();ch.querySelector('input').focus();});inp.addEventListener('blur',add);};
+      ch.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+        if(b.dataset.x)setCereales(cerealesBuque().filter(x=>x!==b.dataset.x));else if(b.dataset.a)setCereales([...cerealesBuque(),b.dataset.a]);
+        refresh();pinta();if(op.t)pintarTurno();});
+      pinta();
     }else if(id==='exportador'){
       box.innerHTML=`<span class="l">Exportadores <small>· si carga más de uno, agregalos todos</small></span><div class="dchips"></div>`;
       const ch=box.querySelector('.dchips');
@@ -3092,7 +3133,15 @@ function renderSec(forzar){
         inp.addEventListener('input',()=>c.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.textContent===S(inp.value).toUpperCase())));
         box.appendChild(c);}
     }
-    host.appendChild(box);}
+    host.appendChild(box);
+    if(id==='planoTotal'&&multiCer()){box.querySelector('label').innerHTML='Grano total por plano <small>· se suma solo con el de cada cereal</small>';
+      const por=porCereal(state.d.turnos),pc=document.createElement('div');pc.className='df w';pc.dataset.id='planoCer';
+      pc.innerHTML=`<span class="l">Plano por cereal <small>· poné el plano o cuánto falta cargar, el otro se calcula</small></span><div class="ocert"><table><thead><tr><th>Cereal</th><th>A bordo</th><th>Por plano</th><th>Falta cargar</th></tr></thead><tbody>${cerealesBuque().map(c=>{const pl=planoDe(c),b=por.get(c)||0;
+        return `<tr data-c="${esc(c)}"><td><b>${esc(c)}</b></td><td>${fmtTons(b)} t</td><td><input inputmode="decimal" data-k="p" placeholder="cargar" aria-label="Plano de ${esc(c)}" value="${esc(S(v[kPlano(c)]))}"></td><td><input inputmode="decimal" data-k="r" placeholder="—" aria-label="Falta cargar de ${esc(c)}" class="${pl&&pl<b?'neg':''}" value="${pl?nAR0(pl-b):''}"></td></tr>`;}).join('')}</tbody></table></div>`;
+      pc.addEventListener('change',e=>{const i=e.target.closest('input[data-k]');if(!i)return;const c=i.closest('tr').dataset.c,val=S(i.value);
+        state.v[kPlano(c)]=i.dataset.k==='p'?val:(val===''?'':nAR0((numTons(val)||0)+(por.get(c)||0)));syncPlanoTotal();refresh();renderSec(true);});
+      host.appendChild(pc);}
+  }
   renderDatos();
 }
 
@@ -3157,7 +3206,9 @@ function informeTurno(t){
   const eq=t.equipos||{},eqL=bods.filter(x=>S(eq[x])).map(x=>`#${x} ${S(eq[x])}`);
   if(eqL.length){L.push('Operamos con');eqL.forEach(x=>L.push(x));}
   const plano=numTons(v.planoTotal);
-  if(plano){const cal=S(v.caladoPlano);L.push(`Restan por plano de carga ${tn(plano-bordo)}, (plano por ${tn(plano)}${cal?`, calado del plano ${cal}${/m\s*$/i.test(cal)?'':' m'}`:''})`);}
+  const pcs=multiCer()?cerealesBuque().filter(c=>planoDe(c)):[],cal=S(v.caladoPlano),calT=cal?`, calado del plano ${cal}${/m\s*$/i.test(cal)?'':' m'}`:'';
+  if(pcs.length){const por=porCereal(ord.slice(0,i+1));L.push(`Restan por plano de carga: ${restanCerTxt(por,' tn')}, (plano ${pcs.map(c=>`${c} ${tn(planoDe(c))}`).join(' / ')}${calT})`);}
+  else if(plano){L.push(`Restan por plano de carga ${tn(plano-bordo)}, (plano por ${tn(plano)}${calT})`);}
   if(S(v.etf))L.push(`Etf: ${S(v.etf)}`);
   L.push('','Atte. '+(firmaMail()||'…'));
   return L.join('\n');
