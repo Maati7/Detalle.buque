@@ -470,6 +470,12 @@ body:not(.vdatos) #checks{display:none!important}
 .obod.on button u{color:var(--ok)}
 .obod.on:focus-within{border-color:var(--harbor-2);box-shadow:0 0 0 3px rgba(44,106,160,.2)}
 .obod.off{opacity:.55}
+.obod button.ocer{display:block;width:100%;text-align:center;margin:3px 0 5px;border:1.5px solid #9FC3E3;border-radius:8px;background:#EAF3FB;color:var(--harbor);font:700 12px/1.6 Barlow,sans-serif;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.obod button.ocer.c1{border-color:#E0B252;background:var(--amber-bg);color:#7A4E00}
+.obod button.ocer.c2{border-color:#9FD1B5;background:var(--ok-bg);color:var(--ok)}
+.obod button.ocer:hover{filter:brightness(.96)}
+.olist td i.lc{display:block;font:600 10.5px/1.1 Barlow,sans-serif;color:var(--harbor);font-style:normal}
+.olist td i.lc.c1{color:#9A6200}.olist td i.lc.c2{color:var(--ok)}
 .obod.off input{font-size:20px;color:var(--steel)}
 .osums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
 .osums.o3{grid-template-columns:repeat(3,1fr)}
@@ -703,7 +709,7 @@ body:not(.vdatos) #checks{display:none!important}
               <div class="otop"><input type="date" id="otFecha" aria-label="Fecha del turno"><div class="oseg" id="otSeg" role="group" aria-label="Turno"></div></div>
               <p class="onote" id="otEx" hidden></p>
               <div id="otExpBox" hidden><div class="olab">¿De quién es la carga de este turno?</div><div class="oexp" id="otExp" role="group" aria-label="Exportador del turno"></div></div>
-              <div class="olab">Toneladas por bodega · tocá el número de bodega para marcarla como operando o parada</div>
+              <div class="olab">Toneladas por bodega · tocá el número de bodega para marcarla como operando o parada<span id="otCerHint" hidden> · tocá el cereal para cambiarlo</span></div>
               <div class="obods" id="otBods"></div>
               <div class="osums">
                 <div><small>Total del turno</small><b id="otTot">0</b></div>
@@ -711,7 +717,7 @@ body:not(.vdatos) #checks{display:none!important}
                 <div><small>Grano por plano</small><input id="otPlano" inputmode="decimal" placeholder="cargar" aria-label="Grano total por plano"></div>
                 <div><small>Restan por plano</small><b id="otRestan">—</b></div>
               </div>
-              <div class="obyexp" id="otByExp" hidden></div>
+              <div class="obyexp" id="otByExp" hidden></div><div class="obyexp" id="otByCer" hidden></div>
               <div class="orow2"><label>Observaciones<input id="otObs" placeholder="opcional"></label><label>Manos<input id="otManos" inputmode="numeric" placeholder="—"></label></div>
               <div class="obar"><button class="btn" id="otSave">Guardar turno</button><button class="btn alt" id="otSaveCq">Guardar y ver el cuadro</button><button class="btn alt" id="otSaveMail">✉ Guardar y armar el mail</button><button type="button" class="btn alt" id="otSin" hidden>No hubo carga en este turno</button><button type="button" class="link odel" id="otDel" hidden>Borrar este turno</button><span class="ohint">Enter pasa a la bodega siguiente</span></div>
               <div class="olist" id="otList"></div>
@@ -1293,8 +1299,9 @@ function filasCarga(){
   ts.forEach((t,i)=>{
     const lastOfDay=i===ts.length-1||ts[i+1].fecha!==t.fecha;
     const exp=d.multiExp?t.exp:v.expTabla;
-    t.tons.forEach((b,j)=>{const last=j===t.tons.length-1;
-      rows.push({A:j===0&&t.fecha!==prevF?t.fecha:null,B:j===0?t.turno:null,C:j===0?v.cereal:null,D:b.bodega,E:b.tons,
+    const mc=multiCer();let prevC=null;
+    t.tons.forEach((b,j)=>{const last=j===t.tons.length-1,cc=mc?cerDe(b):v.cereal,showC=j===0||(mc&&cc!==prevC);prevC=cc;
+      rows.push({A:j===0&&t.fecha!==prevF?t.fecha:null,B:j===0?t.turno:null,C:showC?cc:null,D:b.bodega,E:b.tons,
         F:last?t.total:null,G:last&&lastOfDay?dia[t.fecha]:null,I:j===0&&exp!==prevE?exp:null});});
     prevF=t.fecha;prevE=exp;
   });
@@ -1518,7 +1525,9 @@ function tramo(k1,k2){
   return rows;
 }
 function embarcoTxt(){
-  const d=state.d;if(!d.total)return '';const tot=fmtTons(d.total)+' TN',exps=expsBuque();if(exps.length<2)return tot;
+  const d=state.d;if(!d.total)return '';let tot=fmtTons(d.total)+' TN';const exps=expsBuque();
+  if(multiCer()){const l=[...porCereal(d.turnos)].filter(([,n])=>n>0);if(l.length>1)tot+=` (${l.map(([c,n])=>`${c}: ${fmtTons(n)} TN`).join(' / ')})`;}
+  if(exps.length<2)return tot;
   const por=new Map(exps.map(x=>[x,0]));d.turnos.forEach(t=>{const e=S(t.exp).toUpperCase()||exps[0];por.set(e,(por.get(e)||0)+t.total);});
   const l=[...por].filter(([,n])=>n>0);return l.length<2?tot:`${tot} (${l.map(([e,n])=>`${e}: ${fmtTons(n)} TN`).join(' / ')})`;
 }
@@ -2274,7 +2283,7 @@ function renderTurnosEdit(){
     const q=s=>card.querySelector(s);
     q('[data-k=fecha]').value=t.fecha||'';q('[data-k=turno]').value=t.turno||'';q('[data-k=manos]').value=t.manos??'';q('[data-k=exp]').value=t.exp||'';q('[data-k=obs]').value=t.obs||'';
     card.querySelectorAll('[data-b]').forEach(inp=>{const x=t.tons.find(y=>y.bodega===+inp.dataset.b);inp.value=x?String(x.tons).replace('.',','):'';
-      inp.addEventListener('input',()=>{const bn=+inp.dataset.b,v=numTons(inp.value);t.tons=t.tons.filter(y=>y.bodega!==bn);if(v)t.tons.push({bodega:bn,tons:v});recalcTurnos();pintarTotales();refresh();});});
+      inp.addEventListener('input',()=>{const bn=+inp.dataset.b,v=numTons(inp.value);const old=t.tons.find(y=>y.bodega===bn);t.tons=t.tons.filter(y=>y.bodega!==bn);if(v)t.tons.push(old&&old.cer?{bodega:bn,tons:v,cer:old.cer}:{bodega:bn,tons:v});recalcTurnos();pintarTotales();refresh();});});
     q('[data-k=fecha]').addEventListener('input',e=>{t.fecha=e.target.value;pintarTotales();refresh();});
     q('[data-k=turno]').addEventListener('change',e=>{t.turno=normTurno(e.target.value);e.target.value=t.turno;pintarTotales();refresh();});
     q('[data-k=manos]').addEventListener('input',e=>{const v=parseInt(e.target.value);t.manos=isNaN(v)?null:v;refresh();});
@@ -2542,7 +2551,7 @@ function dibujarCuadroTurno(t){
   const v=state.v,B=state.nBod||7,{acc,total}=acumHasta(t),uni=S(v.unidad).replace(/^u\.?\s*/i,'').toUpperCase();
   const plano=numTons(v.planoTotal);
   const W=760,c1=150,c2=340,X=20,rh=46,k=2;
-  const filasInf=[['EXPORTADOR',S(t.exp)||S(v.exportador)],['CEREAL',S(v.cereal).toUpperCase()],['GRANO TOTAL POR PLANO',plano?fmtTons(plano):''],['RESTAN POR PLANO',plano?fmtTons(plano-total):''],
+  const filasInf=[['EXPORTADOR',S(t.exp)||S(v.exportador)],['CEREAL',multiCer()?[...cerealesTurnoTxt(t)].map(([c,g])=>`${c} ${g.b.map(b=>'#'+b).join(' ')}`).join(' / '):S(v.cereal).toUpperCase()],['GRANO TOTAL POR PLANO',plano?fmtTons(plano):''],['RESTAN POR PLANO',plano?fmtTons(plano-total):''],
     ['CALADO DEL PLANO',S(v.caladoPlano)],['CORTO CARGA',S(v.cortoCarga)],['ETF',S(v.etf)]];
   const nFil=2+B+1,H=X*2+rh*nFil+rh*filasInf.length+rh*2.2;
   const cv=document.createElement('canvas');cv.width=W*k;cv.height=H*k;const x=cv.getContext('2d');x.scale(k,k);
@@ -2625,6 +2634,18 @@ const TURNOS4=['00 a 06','06 a 12','12 a 18','18 a 24'];
 const MOTIVOS=[['Lluvia','no operó por lluvia'],['Espera de carga','espera de carga'],['Inspección control','inspección previa control'],['Armado','armado de trabajo y espera de carga'],
   ['Corte de luz','no operó por corte de luz'],['Orden del control','no operó por orden del control'],['Lectura y cálculo','lectura y cálculo'],['Otro…','']];
 let op={panel:'turno',open:false,t:null,edit:null,mot:null};
+/* más de un cereal: TRIGO MAIZ, TRIGO / MAÍZ, etc. */
+function cerealesBuque(){const raw=S(state.v.cereal).toUpperCase();if(!raw)return [];
+  const known=CEREALES.map(x=>[x,nt(x)]).sort((a,b)=>b[1].length-a[1].length),out=[];
+  raw.split(/\s*[\/,;+]\s*|\s+Y\s+|\s+-\s+/).map(S).filter(Boolean).forEach(p=>{let w=nt(p),parts=[];
+    while(w){const k=known.find(([,n])=>w===n||w.startsWith(n+' '));if(!k){parts=null;break;}parts.push(k[0]);w=w.slice(k[1].length).trim();}
+    if(parts&&parts.length)out.push(...parts);else out.push(p);});
+  return [...new Set(out)];}
+const multiCer=()=>cerealesBuque().length>1;
+const cerDe=x=>{const l=cerealesBuque();const c=S(x&&x.cer).toUpperCase();return l.find(y=>nt(y)===nt(c))||l[0]||S(state.v.cereal).toUpperCase();};
+const cerIdx=c=>Math.max(0,cerealesBuque().indexOf(c));
+function porCereal(turnos){const m=new Map(cerealesBuque().map(c=>[c,0]));(turnos||[]).forEach(t=>t.tons.forEach(x=>{const c=cerDe(x);m.set(c,(m.get(c)||0)+x.tons);}));return m;}
+function cerealesTurnoTxt(t){const g=new Map();t.tons.forEach(x=>{const c=cerDe(x);if(!g.has(c))g.set(c,{n:0,b:[]});g.get(c).n+=x.tons;g.get(c).b.push(x.bodega);});return g;}
 const expsBuque=()=>[...new Set(S(state.v.exportador).toUpperCase().split(/\s*[\/,;+]\s*|\s+Y\s+/).map(S).filter(Boolean))];
 const setExportadores=l=>{state.v.exportador=[...new Set(l.map(x=>S(x).toUpperCase()).filter(Boolean))].join(' / ');};
 const ahoraFH=()=>{const n=new Date();return {f:fechaHoy(),h:pad(n.getHours())+':'+pad(n.getMinutes())};};
@@ -2748,7 +2769,10 @@ function cargarBorrador(f,t){
     on=new Set(prev&&prev.tons.length?prev.tons.map(x=>x.bodega):Array.from({length:B},(_,i)=>i+1));}
   const last=turnosOrden().slice(-1)[0];
   const exps=expsBuque();let exp=ex?S(ex.exp):(last?S(last.exp):'');if(exps.length>1&&!exps.includes(exp.toUpperCase()))exp=exps[0];
-  op.t={f,t:turnoNorm(t),vals,on,obs:ex?S(ex.obs):'',manos:ex&&ex.manos!=null?String(ex.manos):(last&&last.manos!=null?String(last.manos):''),exp,ex:!!ex};
+  const cer={};if(multiCer()){turnosOrden().filter(x=>!ex||x!==ex).filter(x=>claveT(x.fecha,x.turno)<claveT(f,t)).forEach(x=>x.tons.forEach(y=>{if(y.cer)cer[y.bodega]=cerDe(y);}));
+    if(!Object.keys(cer).length)turnosOrden().forEach(x=>x.tons.forEach(y=>{if(y.cer)cer[y.bodega]=cerDe(y);}));
+    if(ex)ex.tons.forEach(y=>{if(y.cer)cer[y.bodega]=cerDe(y);});}
+  op.t={f,t:turnoNorm(t),vals,on,cer,obs:ex?S(ex.obs):'',manos:ex&&ex.manos!=null?String(ex.manos):(last&&last.manos!=null?String(last.manos):''),exp,ex:!!ex};
   pintarTurno();
 }
 function pintarTurno(){
@@ -2757,12 +2781,15 @@ function pintarTurno(){
   $('otSeg').innerHTML=TURNOS4.map(t=>`<button type="button" data-t="${t}" class="${t===d.t?'on':''}" aria-pressed="${t===d.t}">${t}${buscarTurno(d.f,t)?'<span class="dot" title="Ya cargado"></span>':''}</button>`).join('');
   const ex=$('otEx');ex.hidden=!d.ex;ex.className='onote ya';ex.textContent=d.ex?'Este turno ya estaba cargado: lo que cambies lo corrige.':'';
   pintarExp();renderListaTurnos();
+  const cers=cerealesBuque(),mc=cers.length>1;if(!d.cer)d.cer={};$('otCerHint').hidden=!mc;
   const host=$('otBods');host.innerHTML='';host.style.setProperty('--nb',B);host.classList.toggle('pocas',d.on.size&&d.on.size<=3);
   for(let b=1;b<=B;b++){const on=d.on.has(b),c=document.createElement('div');c.className='obod '+(on?'on':'off');
-    c.innerHTML=`<button type="button" aria-pressed="${on}" aria-label="Bodega ${b}: ${on?'operando':'parada'}">#${b}<u>${on?'operando':'parada'}</u></button><input inputmode="decimal" aria-label="Toneladas bodega ${b}" ${on?'':'disabled'}><small data-ac="${b}"></small>`;
+    c.innerHTML=`<button type="button" aria-pressed="${on}" aria-label="Bodega ${b}: ${on?'operando':'parada'}">#${b}<u>${on?'operando':'parada'}</u></button><input inputmode="decimal" aria-label="Toneladas bodega ${b}" ${on?'':'disabled'}>${mc&&on?`<button type="button" class="ocer c${cerIdx(d.cer[b]||cers[0])}" data-cb="${b}" title="Cereal de la bodega ${b} (tocá para cambiarlo)">${esc(d.cer[b]||cers[0])}</button>`:''}<small data-ac="${b}"></small>`;
     const inp=c.querySelector('input');inp.value=on&&d.vals[b]?String(d.vals[b]).replace('.',','):(on?'':'—');
     c.querySelector('button').addEventListener('click',()=>{if(d.on.has(b))d.on.delete(b);else d.on.add(b);pintarTurno();if(d.on.has(b))$('otBods').children[b-1].querySelector('input').focus();});
     inp.addEventListener('input',()=>{const v=numTons(inp.value);if(v)d.vals[b]=v;else delete d.vals[b];sumasTurno();});
+    const cb=c.querySelector('.ocer');if(cb)cb.addEventListener('click',()=>{const cur=d.cer[b]||cers[0];d.cer[b]=cers[(cers.indexOf(cur)+1)%cers.length];
+      cb.textContent=d.cer[b];cb.className='ocer c'+cerIdx(d.cer[b]);sumasTurno();});
     inp.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();
       const ins=[...$('otBods').querySelectorAll('input:not([disabled])')],i=ins.indexOf(inp);if(ins[i+1])ins[i+1].focus();else $('otSave').focus();});
     host.appendChild(c);}
@@ -2779,6 +2806,10 @@ function sumasTurno(){
   $('otTot').textContent=fmtTons(tot)+' t';$('otBordo').textContent=fmtTons(bordo)+' t';
   if(document.activeElement!==$('otPlano'))$('otPlano').value=S(state.v.planoTotal);
   const plano=numTons(state.v.planoTotal);$('otRestan').textContent=plano?fmtTons(plano-bordo)+' t':'—';
+  const cers=cerealesBuque();$('otByCer').hidden=cers.length<2;
+  if(cers.length>1){const otros=state.d.turnos.filter(t=>claveT(t.fecha,t.turno)!==k),por=porCereal(otros),tur=new Map(cers.map(c=>[c,0]));
+    for(const b of d.on){const v=d.vals[b]||0,c=d.cer[b]||cers[0];tur.set(c,(tur.get(c)||0)+v);por.set(c,(por.get(c)||0)+v);}
+    $('otByCer').innerHTML='<span>Por cereal (turno · a bordo):</span>'+cers.map(c=>`<span>${esc(c)} <b>${fmtTons(tur.get(c))} t</b> · ${fmtTons(por.get(c))} t</span>`).join('');}
   const exps=expsBuque();$('otByExp').hidden=exps.length<2;
   if(exps.length>1){const por={};exps.forEach(x=>por[x]=0);
     for(const t of state.d.turnos){if(claveT(t.fecha,t.turno)===k)continue;const e=S(t.exp).toUpperCase()||exps[0];por[e]=(por[e]||0)+t.total;}
@@ -2794,7 +2825,7 @@ $('otObs').addEventListener('input',e=>{op.t.obs=e.target.value;});
 $('otManos').addEventListener('input',e=>{op.t.manos=e.target.value;});
 $('otPlano').addEventListener('change',e=>{state.v.planoTotal=S(e.target.value);refresh();sumasTurno();});
 function guardarTurno(verCuadro){
-  const d=op.t,tons=[...d.on].filter(b=>d.vals[b]).sort((a,b)=>a-b).map(b=>({bodega:b,tons:d.vals[b]}));
+  const d=op.t,mc=multiCer(),cers=cerealesBuque(),tons=[...d.on].filter(b=>d.vals[b]).sort((a,b)=>a-b).map(b=>mc?{bodega:b,tons:d.vals[b],cer:(d.cer||{})[b]||cers[0]}:{bodega:b,tons:d.vals[b]});
   let t=buscarTurno(d.f,d.t);
   if(!tons.length&&!t){toast('Cargá las toneladas de al menos una bodega.');return;}
   const antes=JSON.parse(JSON.stringify(state.d.turnos));
@@ -2820,7 +2851,7 @@ $('otDel').addEventListener('click',()=>{const d=op.t,t=buscarTurno(d.f,d.t);if(
 function renderListaTurnos(){
   const host=$('otList');if(!host||!state.d)return;const ts=turnosOrden(),B=Math.max(state.nBod||7,...ts.flatMap(t=>t.tons.map(x=>x.bodega)));
   if(!ts.length){host.innerHTML='<h4>Turnos cargados</h4><div class="vac">Todavía no hay turnos. Los que se guarden aparecen acá para revisarlos y corregirlos.</div>';return;}
-  const multi=expsBuque().length>1,cur=op.t?claveT(op.t.f,op.t.t):'';let bordo=0;const totB={};
+  const multi=expsBuque().length>1,mcL=multiCer(),cur=op.t?claveT(op.t.f,op.t.t):'';let bordo=0;const totB={};
   const gaps=turnosFaltantes(state.v,state.d.turnos,state.v.estado),items=ts.map(t=>({t,k:claveOrden(t)})).concat(gaps.map(g=>({g,k:g.f+g.t.slice(0,2)}))).sort((a,b)=>a.k.localeCompare(b.k));
   const ncol=2+(multi?1:0)+B;
   const celda=n=>n?`<td>${fmtTons(n)}</td>`:'<td class="z">—</td>';
@@ -2831,12 +2862,13 @@ function renderListaTurnos(){
         rows+=`<tr class="d"><td colspan="${ncol}">Total del ${fdm(it.g.f)}</td><td>${fmtTons(dia)}</td><td colspan="2"></td></tr>`;}
       return;}
     const t=it.t;bordo+=t.total;const nxi=items[i+1],nx=nxi?(nxi.t||{fecha:nxi.g.f}):null;
-    const tb=b=>{const x=t.tons.find(y=>y.bodega===b);if(x)totB[b]=(totB[b]||0)+x.tons;return x?x.tons:0;};
-    rows+=`<tr class="t${t.total?'':' sc'}${claveT(t.fecha,t.turno)===cur?' on':''}" data-f="${t.fecha}" data-t="${esc(turnoNorm(t.turno))}" title="Tocá para corregir este turno"><td>${fdm(t.fecha)}</td><td>${esc(turnoNorm(t.turno))}</td>${multi?`<td class="e">${esc(S(t.exp)||expsBuque()[0])}</td>`:''}${Array.from({length:B},(_,k)=>celda(tb(k+1))).join('')}<td class="tb">${t.total?fmtTons(t.total):'Sin carga'}</td><td>${fmtTons(bordo)}</td><td><div class="ac"><button type="button" data-ed>Editar</button>${t.total?'<button type="button" data-cq>Cuadro</button><button type="button" data-ml>Mail</button>':''}</div></td></tr>`;
+    const tb=b=>{const x=t.tons.find(y=>y.bodega===b);if(x)totB[b]=(totB[b]||0)+x.tons;return x;};
+    const celdaT=x=>x?`<td>${fmtTons(x.tons)}${mcL?`<i class="lc c${cerIdx(cerDe(x))}">${esc(cerDe(x))}</i>`:''}</td>`:'<td class="z">—</td>';
+    rows+=`<tr class="t${t.total?'':' sc'}${claveT(t.fecha,t.turno)===cur?' on':''}" data-f="${t.fecha}" data-t="${esc(turnoNorm(t.turno))}" title="Tocá para corregir este turno"><td>${fdm(t.fecha)}</td><td>${esc(turnoNorm(t.turno))}</td>${multi?`<td class="e">${esc(S(t.exp)||expsBuque()[0])}</td>`:''}${Array.from({length:B},(_,k)=>celdaT(tb(k+1))).join('')}<td class="tb">${t.total?fmtTons(t.total):'Sin carga'}</td><td>${fmtTons(bordo)}</td><td><div class="ac"><button type="button" data-ed>Editar</button>${t.total?'<button type="button" data-cq>Cuadro</button><button type="button" data-ml>Mail</button>':''}</div></td></tr>`;
     if(!nx||nx.fecha!==t.fecha){const dia=ts.filter(x=>x.fecha===t.fecha).reduce((s,x)=>s+x.total,0);
       rows+=`<tr class="d"><td colspan="${2+(multi?1:0)+B}">Total del ${fdm(t.fecha)}</td><td>${fmtTons(dia)}</td><td colspan="2"></td></tr>`;}});
   rows+=`<tr class="g"><td colspan="${2+(multi?1:0)}">Por bodega</td>${Array.from({length:B},(_,k)=>celda(totB[k+1])).join('')}<td>${fmtTons(bordo)}</td><td colspan="2"></td></tr>`;
-  host.innerHTML=`<h4>Turnos cargados <small>${ts.length} turno${ts.length>1?'s':''} · ${fmtTons(bordo)} t a bordo · tocá uno para corregirlo</small></h4>
+  host.innerHTML=`<h4>Turnos cargados <small>${ts.length} turno${ts.length>1?'s':''} · ${fmtTons(bordo)} t a bordo${mcL?' ('+[...porCereal(ts)].map(([c,n])=>`${esc(c)} ${fmtTons(n)} t`).join(' · ')+')':''} · tocá uno para corregirlo</small></h4>
     <div class="tw"><table><thead><tr><th>Fecha</th><th>Turno</th>${multi?'<th class="e">Exportador</th>':''}${Array.from({length:B},(_,k)=>`<th>#${k+1}</th>`).join('')}<th>Total</th><th>A bordo</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 $('otList').addEventListener('click',e=>{const tr=e.target.closest('tr.t');if(!tr)return;const t=buscarTurno(tr.dataset.f,tr.dataset.t);
@@ -3108,6 +3140,8 @@ function informeTurno(t){
   const [a,b]=rangoTurno(t),L=[];
   L.push(`TURNO ${turnoNorm(t.turno).replace(' a ','/')} HS`);
   L.push(bordo===t.total?`Total del turno y a bordo: ${tn(t.total)}`:`Total del turno: ${tn(t.total)} / A bordo: ${tn(bordo)}`);
+  if(multiCer()){const g=cerealesTurnoTxt(t);if(g.size)L.push(...[...g].map(([c,x])=>`${c}: ${tn(x.n)} (${x.b.length>1?'bodegas':'bodega'} ${yList(x.b.map(String))})`));
+    if(bordo!==t.total)L.push('A bordo por cereal: '+[...porCereal(ord.slice(0,i+1))].filter(([,n])=>n).map(([c,n])=>`${c} ${tn(n)}`).join(' / '));}
   if(expsBuque().length>1)L.push(`Exportador del turno: ${S(t.exp).toUpperCase()||expsBuque()[0]}`);
   const manos=t.manos!=null&&t.manos!==''?t.manos:null,cin=S(t.cintas);
   if(manos!=null||cin)L.push([manos!=null?`${manos} manos nombradas`:'',cin?`operó con ${cin} cintas`:''].filter(Boolean).join(' y '));
@@ -3137,6 +3171,7 @@ function informeHito(id){
     const bods=t0?t0.tons.map(x=>x.bodega):(op.t?[...op.t.on].sort((a,b)=>a-b):[]);
     L.push('COMIENZO DE EMBARQUE',`Comenzó embarque ${cuando}${man!=null?`, ${man} manos nombradas`:''}${bods.length?` para ${bods.length>1?'las bodegas':'la bodega'} ${yList(bods.map(String))}`:''}.`);}
   if(id==='finalizo'){L.push('FIN DE EMBARQUE',`Finalizó el embarque ${cuando}.`,`Total a bordo: ${tn(state.d.total||0)}`);
+    if(multiCer())L.push(...[...porCereal(state.d.turnos)].filter(([,n])=>n).map(([c,n])=>`${c}: ${tn(n)}`));
     const exps=expsBuque();if(exps.length>1){const por={};exps.forEach(x=>por[x]=0);state.d.turnos.forEach(t=>{const e=S(t.exp).toUpperCase()||exps[0];por[e]=(por[e]||0)+t.total;});L.push(...Object.entries(por).filter(([,n])=>n).map(([e,n])=>`${e}: ${tn(n)}`));}}
   if(id==='zarpo')L.push('ZARPADA',`Zarpó ${cuando}.`);
   L.push('','Atte. '+(firmaMail()||'…'));
