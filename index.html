@@ -1171,7 +1171,7 @@ const SERGIO=[
   {id:'coordinador',label:'Coordinador (exportador)'},{id:'matricula',label:'Bandera'},
   {id:'imo',label:'Nº IMO',mode:'numeric'},{id:'destino',label:'Destino'},
   {id:'agencia',label:'Agencia'},{id:'unidad',label:'Unidad'},
-  {id:'habilitado',label:'Habilitado',type:'dt'},{id:'atraco',label:'Atracó',type:'dt'},
+  {id:'habRada',label:'Habilitado en rada',type:'dt',opt:1},{id:'habilitado',label:'Habilitado en muelle',type:'dt',optIf:()=>!!state.v.habRada_f},{id:'atraco',label:'Atracó',type:'dt'},
   {id:'comenzo',label:'Comenzó',type:'dt'},{id:'finalizo',label:'Finalizó',type:'dt'},
   {id:'zarpo',label:'Zarpó',type:'dt'},
   {id:'eslora',label:'Eslora',mode:'decimal'},{id:'manga',label:'Manga',mode:'decimal'},
@@ -1180,7 +1180,7 @@ const SERGIO=[
 ];
 const G_BUQUE=['buque','unidad','exportador','cereal','destino','agencia','codigo','matricula','control','coordinador'];
 const G_TEC=['imo','eslora','manga','puntal','trn','caladoIni','caladoFin','expTabla'];
-const G_HOR=['rada','atraco','habilitado','comenzo','finalizo','zarpo'];
+const G_HOR=['rada','habRada','atraco','habilitado','comenzo','finalizo','zarpo'];
 const porIds=ids=>ids.map(id=>ALL_SRC().find(f=>f.id===id)).filter(Boolean);
 function renderGrupos(){
   renderFields(porIds(G_BUQUE),$('gBuque'));renderFields(porIds(G_TEC),$('gTec'));renderFields(porIds(G_HOR),$('gHor'));
@@ -1211,7 +1211,7 @@ const state={v:{},d:null,tab:'planilla',first:{}};
 function isOpt(f){return f.opt||(f.optIf&&f.optIf());}
 function isEmpty(f){if(f.type==='check'||f.type==='firma')return false;return f.type==='dt'?!(state.v[f.id+'_f']&&state.v[f.id+'_h']):!S(state.v[f.id]);}
 
-const AHORA=['rada','habilitado','atraco','comenzo','finalizo','zarpo','iniEfe'];
+const AHORA=['rada','habRada','habilitado','atraco','comenzo','finalizo','zarpo','iniEfe'];
 function hora24(s){s=S(s);if(!s)return '';const m=/^(\d{1,2})(?:[:.,hH ]?(\d{2}))?\s*(?:hs?\.?)?$/.exec(s);if(!m)return null;
   const hh=+m[1],mm=+(m[2]||0);if(hh>24||mm>59||(hh===24&&mm))return null;return pad(hh)+':'+pad(mm);}
 function horaInput(i,get,set){
@@ -1359,7 +1359,7 @@ function celdas(){
     B35:v.demorasSN==='SI'?'SI ':(v.demorasSN||''), C35:v.demorasSN==='NO'?'':S(v.demoras),
     B37:S(v.habilita), C37:S(v.habilitaTurno)
   };
-  [['14','rada'],['15','habilitado'],['16','atraco'],['17','comenzo'],['18','finalizo'],['19','zarpo']].forEach(([r,k])=>{c['C'+r]=ds(k+'_f');c['D'+r]=ts(k+'_h');});
+  [['14','rada'],['15',state.v.habilitado_f?'habilitado':'habRada'],['16','atraco'],['17','comenzo'],['18','finalizo'],['19','zarpo']].forEach(([r,k])=>{c['C'+r]=ds(k+'_f');c['D'+r]=ts(k+'_h');});
   return c;
 }
 function buildSheet(xml,cells,tabla,manos){
@@ -2639,8 +2639,8 @@ document.getElementById('pasosNav').addEventListener('click',e=>{const a=e.targe
   window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-70,behavior:'smooth'});});
 
 /* ================= vista de operación ================= */
-const HITOS=[['rada','Llegó a rada'],['atraco','Atracó'],['habilitado','Habilitado'],['comenzo','Comenzó'],['finalizo','Finalizó'],['zarpo','Zarpó']];
-const PASOS={atraco:['⚓','Atracó','Un toque pone la fecha y hora de ahora'],habilitado:['✅','Habilitaron bodegas','Si no corresponde, tocá «Comenzó» en la lista de abajo'],
+const HITOS=[['rada','Llegó a rada'],['habRada','Habilitado en rada'],['atraco','Atracó'],['habilitado','Habilitado en muelle'],['comenzo','Comenzó'],['finalizo','Finalizó'],['zarpo','Zarpó']];
+const PASOS={atraco:['⚓','Atracó','Un toque pone la fecha y hora de ahora'],habilitado:['✅','Habilitado en muelle','Si se habilitó en rada, cargalo en «Habilitado en rada» de la lista de abajo'],
   comenzo:['▶','Comenzó la carga','Un toque pone la fecha y hora de ahora'],finalizo:['⏹','Finalizó la carga','Un toque pone la fecha y hora de ahora'],zarpo:['🚢','Zarpó','Un toque pone la fecha y hora de ahora']};
 const SECUENCIA=['atraco','habilitado','comenzo','finalizo','zarpo'];
 const TURNOS4=['00 a 06','06 a 12','12 a 18','18 a 24'];
@@ -2697,7 +2697,7 @@ function toastUndo(txt,fn){const el=$('toast');el.innerHTML='';const s=document.
 /* ---- próximo paso y horarios ---- */
 function proximoPaso(){
   const v=state.v;let ult=-1;SECUENCIA.forEach((id,i)=>{if(v[id+'_f'])ult=i;});
-  const nx=SECUENCIA.slice(ult+1).find(id=>!v[id+'_f']);
+  const nx=SECUENCIA.slice(ult+1).find(id=>!v[id+'_f']&&!(id==='habilitado'&&v.habRada_f));
   if(nx)return nx;return v.estado==='Terminado'?'listo':'terminar';
 }
 function marcarAhora(id){
@@ -3025,7 +3025,7 @@ $('nbForm').addEventListener('submit',e=>{e.preventDefault();
 const SECC=[
   {id:'buque',t:'Buque y carga',d:'Lo que identifica al buque y lo que carga.',f:['buque','unidad','exportador','cereal','destino','agencia']},
   {id:'ident',t:'Identificación',d:'Códigos, bandera y de dónde viene.',f:['codigo','matricula','imo','proc']},
-  {id:'horarios',t:'Horarios',d:'También se cargan con un toque desde Operación.',f:['rada','atraco','habilitado','comenzo','finalizo','zarpo']},
+  {id:'horarios',t:'Horarios',d:'También se cargan con un toque desde Operación.',f:['rada','habRada','atraco','habilitado','comenzo','finalizo','zarpo']},
   {id:'medidas',t:'Medidas y calados',d:'Del certificado del buque y los calados de entrada y salida.',f:['eslora','manga','puntal','trn','trb','caladoIni','caladoFin']},
   {id:'plano',t:'Plano',d:'Del plano de carga. El total, el calado, el corto y el ETF salen en el cuadro de cada turno.',f:['planoTotal','caladoPlano','factor','cortoCarga','etf']},
   {id:'personal',t:'Control y personal',d:'Quiénes intervienen en la operación.',f:['control','coordinador','reviso','estibaje','opip','armadores','otras']},
@@ -3182,8 +3182,8 @@ const yList=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' y '+l[l.length-1
 const tn=n=>fmtTons(n)+' tn';
 const rangoTurno=t=>{const m=/(\d{1,2})\D+(\d{1,2})/.exec(turnoNorm(t.turno));return m?[+m[1]*60,+m[2]*60]:[0,1440];};
 const hmTxt=hh=>S(hh)+' hs';
-const MAIL_HITO={atraco:1,habilitado:1,comenzo:1,finalizo:1,zarpo:1};
-const FRASE_HITO={atraco:'Atracó a las',habilitado:'Habilitó bodegas',comenzo:'Comenzó el embarque a las',finalizo:'Finalizó el embarque a las',zarpo:'Zarpó a las'};
+const MAIL_HITO={habRada:1,atraco:1,habilitado:1,comenzo:1,finalizo:1,zarpo:1};
+const FRASE_HITO={habRada:'Habilitó bodegas en rada',atraco:'Atracó a las',habilitado:'Habilitó bodegas en muelle',comenzo:'Comenzó el embarque a las',finalizo:'Finalizó el embarque a las',zarpo:'Zarpó a las'};
 function informeTurno(t){
   const v=state.v,ord=turnosOrden(),i=ord.indexOf(t),bordo=ord.slice(0,i+1).reduce((s,x)=>s+x.total,0);
   const [a,b]=rangoTurno(t),L=[];
@@ -3217,7 +3217,8 @@ function informeHito(id){
   const v=state.v,f=v[id+'_f'],hh=v[id+'_h'],ord=turnosOrden(),L=[];
   const cuando=`${f&&f!==fechaHoy()?fdm(f)+' ':''}${hmTxt(hh)}`;
   if(id==='atraco')L.push('ATRAQUE',`Atracó ${cuando}.`);
-  if(id==='habilitado')L.push('HABILITACIÓN DE BODEGAS',`Habilitó bodegas ${cuando}${S(v.control)?', '+S(v.control):''}.`);
+  if(id==='habilitado')L.push('HABILITACIÓN DE BODEGAS',`Habilitó bodegas en muelle ${cuando}${S(v.control)?', '+S(v.control):''}.`);
+  if(id==='habRada')L.push('HABILITACIÓN DE BODEGAS EN RADA',`Habilitó bodegas en rada ${cuando}${S(v.control)?', '+S(v.control):''}.`);
   if(id==='comenzo'){const t0=ord.find(x=>x.total>0),man=t0&&t0.manos!=null?t0.manos:(op.t&&S(op.t.manos)?op.t.manos:null);
     const bods=t0?t0.tons.map(x=>x.bodega):(op.t?[...op.t.on].sort((a,b)=>a-b):[]);
     L.push('COMIENZO DE EMBARQUE',`Comenzó embarque ${cuando}${man!=null?`, ${man} manos nombradas`:''}${bods.length?` para ${bods.length>1?'las bodegas':'la bodega'} ${yList(bods.map(String))}`:''}.`);}
