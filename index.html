@@ -559,6 +559,11 @@ body:not(.vdatos) #checks{display:none!important}
 .cub input{border:0!important;border-bottom:1.5px solid var(--rule)!important;border-radius:0!important;padding:4px 0!important;text-align:right;font:700 20px "Barlow Condensed",sans-serif!important;box-shadow:none!important;background:transparent!important}
 .cub small{text-align:right;font-size:13px;color:var(--steel);min-height:17px}
 .cub small.ok{color:var(--ok);font-weight:700}
+.cub label{font-size:12px;color:var(--steel);font-weight:600;margin-top:2px}
+.cub small b{color:var(--ink)}.cub small b.neg{color:var(--bad)}
+.cub i.cc{font-style:normal;font-size:11px;font-weight:700;color:var(--harbor);background:#EAF3FB;border-radius:6px;padding:0 4px;vertical-align:middle}
+.cub i.cc.c1{color:#7A4E00;background:var(--amber-bg)}.cub i.cc.c2{color:var(--ok);background:var(--ok-bg)}
+.olist tr.sal td{color:var(--steel);font-size:13px}.olist tr.sal td.neg{color:var(--bad)}
 .cubres{font-size:14px;color:var(--steel);margin-top:4px}
 .cubres b{color:var(--ink)}
 .cubman summary{cursor:pointer;color:var(--harbor-2);font-size:14px;font-weight:600}
@@ -1205,7 +1210,7 @@ const PLANO=[
 ];
 const ALL=[...MANUAL,...SERGIO,...NOTA,...LISTADO,...PLANO];
 function ALL_SRC(){return ALL;}
-for(let b=1;b<=9;b++)ALL.push({id:'cub'+b,label:'Cubicaje bodega '+b,opt:1,nohtml:1});
+for(let b=1;b<=9;b++){ALL.push({id:'cub'+b,label:'Cubicaje bodega '+b,opt:1,nohtml:1});ALL.push({id:'pb'+b+'plan',label:'Plan de carga bodega '+b,opt:1,nohtml:1});}
 const state={v:{},d:null,tab:'planilla',first:{}};
 
 function isOpt(f){return f.opt||(f.optIf&&f.optIf());}
@@ -1355,7 +1360,7 @@ function celdas(){
     H14:S(v.otras),I15:num(v.eslora),I16:num(v.manga),I17:num(v.puntal),
     I18:S(v.caladoFin),F18:S(v.caladoIni),F19:'',
     G19:'T.R.B.:  '+milesTxt(v.trb), I19:'TRN:  '+milesTxt(v.trn),
-    F28:state.d.total, F33:S(v.armadores), C34:S(v.factor),
+    F28:state.d.total, F33:S(v.armadores), C34:factorTxt(),
     B35:v.demorasSN==='SI'?'SI ':(v.demorasSN||''), C35:v.demorasSN==='NO'?'':S(v.demoras),
     B37:S(v.habilita), C37:S(v.habilitaTurno)
   };
@@ -2658,7 +2663,7 @@ function parseCereales(txt){const raw=S(txt).toUpperCase();if(!raw)return [];
 const multiCer=()=>cerealesBuque().length>1;
 const setCereales=l=>{state.v.cereal=[...new Set(l.flatMap(x=>parseCereales(x)))].join(' / ');};
 const kPlano=c=>'plano_'+nt(c).replace(/[^a-z0-9]+/g,'_');
-const planoDe=c=>numTons(state.v[kPlano(c)]);
+const planoDe=c=>{const n=numTons(state.v[kPlano(c)]);if(n||S(state.v[kPlano(c)]))return n;let s=0;for(let b=1;b<=9;b++){const p=planBod(b);if(p&&cerBodega(b)===c)s+=p;}return s;};
 const nAR0=n=>String(Math.round(n*100)/100).replace('.',',');
 function syncPlanoTotal(){const l=cerealesBuque();if(l.length<2)return;const ps=l.map(planoDe);if(ps.some(x=>x))state.v.planoTotal=nAR0(ps.reduce((s,x)=>s+(x||0),0));}
 /* texto "TRIGO 1.234 tn / MAÍZ 2.345 tn" de lo que resta por plano, con lo que hay a bordo en 'por' */
@@ -2823,7 +2828,7 @@ function sumasTurno(){
     t.tons.forEach(x=>{bordo+=x.tons;if(prev)acc[x.bodega]=(acc[x.bodega]||0)+x.tons;});}
   for(const b of d.on){const v=d.vals[b]||0;tot+=v;acc[b]=(acc[b]||0)+v;}
   bordo+=tot;
-  $('otBods').querySelectorAll('[data-ac]').forEach(s=>{const n=acc[+s.dataset.ac];s.textContent='acum. '+(n?fmtTons(n):'—');});
+  $('otBods').querySelectorAll('[data-ac]').forEach(s=>{const b=+s.dataset.ac,n=acc[b],p=planBod(b);s.innerHTML='acum. '+(n?fmtTons(n):'—')+(p?`<br><b style="color:${p-(n||0)<0?'var(--bad)':'var(--ink)'}">saldo ${fmtTons(p-(n||0))}</b>`:'');});
   $('otTot').textContent=fmtTons(tot)+' t';$('otBordo').textContent=fmtTons(bordo)+' t';
   if(document.activeElement!==$('otPlano'))$('otPlano').value=S(state.v.planoTotal);
   const plano=numTons(state.v.planoTotal);$('otRestan').textContent=plano?fmtTons(plano-bordo)+' t':'—';
@@ -2832,9 +2837,9 @@ function sumasTurno(){
     for(const b of d.on){const v=d.vals[b]||0,c=d.cer[b]||cers[0];tur.set(c,(tur.get(c)||0)+v);por.set(c,(por.get(c)||0)+v);}
     const box=$('otByCer');op.porCer=por;
     if(box.contains(document.activeElement)){box.querySelectorAll('tr[data-c]').forEach(r=>{const c=r.dataset.c,pl=planoDe(c),[t1,t2]=r.querySelectorAll('td.n');t1.textContent=fmtTons(tur.get(c))+' t';t2.textContent=fmtTons(por.get(c))+' t';
-      const [ip,ir]=r.querySelectorAll('input');if(document.activeElement!==ir){ir.value=pl?nAR0(pl-por.get(c)):'';ir.classList.toggle('neg',pl&&pl<por.get(c));}if(document.activeElement!==ip)ip.value=S(state.v[kPlano(c)]);});}
+      const [ip,ir]=r.querySelectorAll('input');if(document.activeElement!==ir){ir.value=pl?nAR0(pl-por.get(c)):'';ir.classList.toggle('neg',pl&&pl<por.get(c));}if(document.activeElement!==ip)ip.value=S(state.v[kPlano(c)])||(planoDe(c)?nAR0(planoDe(c)):'');});}
     else box.innerHTML=`<table><thead><tr><th>Cereal</th><th>Turno</th><th>A bordo</th><th>Por plano</th><th>Falta cargar</th></tr></thead><tbody>${cers.map(c=>{const pl=planoDe(c);
-      return `<tr data-c="${esc(c)}"><td><b>${esc(c)}</b></td><td class="n">${fmtTons(tur.get(c))} t</td><td class="n">${fmtTons(por.get(c))} t</td><td><input inputmode="decimal" data-k="p" placeholder="cargar" aria-label="Plano de ${esc(c)}" value="${esc(S(state.v[kPlano(c)]))}"></td><td><input inputmode="decimal" data-k="r" placeholder="—" aria-label="Falta cargar de ${esc(c)}" class="${pl&&pl<por.get(c)?'neg':''}" value="${pl?nAR0(pl-por.get(c)):''}"></td></tr>`;}).join('')}</tbody>
+      return `<tr data-c="${esc(c)}"><td><b>${esc(c)}</b></td><td class="n">${fmtTons(tur.get(c))} t</td><td class="n">${fmtTons(por.get(c))} t</td><td><input inputmode="decimal" data-k="p" placeholder="cargar" aria-label="Plano de ${esc(c)}" value="${esc(S(state.v[kPlano(c)])||(planoDe(c)?nAR0(planoDe(c)):''))}"></td><td><input inputmode="decimal" data-k="r" placeholder="—" aria-label="Falta cargar de ${esc(c)}" class="${pl&&pl<por.get(c)?'neg':''}" value="${pl?nAR0(pl-por.get(c)):''}"></td></tr>`;}).join('')}</tbody>
       <caption>Poné el plano de cada cereal o directamente cuánto falta cargar: el otro se calcula solo.</caption></table>`;}
   const exps=expsBuque();$('otByExp').hidden=exps.length<2;
   if(exps.length>1){const por={};exps.forEach(x=>por[x]=0);
@@ -2898,6 +2903,7 @@ function renderListaTurnos(){
     if(!nx||nx.fecha!==t.fecha){const dia=ts.filter(x=>x.fecha===t.fecha).reduce((s,x)=>s+x.total,0);
       rows+=`<tr class="d"><td colspan="${2+(multi?1:0)+B}">Total del ${fdm(t.fecha)}</td><td>${fmtTons(dia)}</td><td colspan="2"></td></tr>`;}});
   rows+=`<tr class="g"><td colspan="${2+(multi?1:0)}">Por bodega</td>${Array.from({length:B},(_,k)=>celda(totB[k+1])).join('')}<td>${fmtTons(bordo)}</td><td colspan="2"></td></tr>`;
+  if(Array.from({length:B},(_,k)=>planBod(k+1)).some(Boolean))rows+=`<tr class="sal"><td colspan="${2+(multi?1:0)}">Saldo por bodega</td>${Array.from({length:B},(_,k)=>{const p=planBod(k+1),r=p-(totB[k+1]||0);return p?`<td class="${r<0?'neg':''}">${fmtTons(r)}</td>`:'<td class="z">—</td>';}).join('')}<td colspan="3"></td></tr>`;
   host.innerHTML=`<h4>Turnos cargados <small>${ts.length} turno${ts.length>1?'s':''} · ${fmtTons(bordo)} t a bordo${mcL?' ('+[...porCereal(ts)].map(([c,n])=>`${esc(c)} ${fmtTons(n)} t`).join(' · ')+')':''} · tocá uno para corregirlo</small></h4>
     <div class="tw"><table><thead><tr><th>Fecha</th><th>Turno</th>${multi?'<th class="e">Exportador</th>':''}${Array.from({length:B},(_,k)=>`<th>#${k+1}</th>`).join('')}<th>Total</th><th>A bordo</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
@@ -3062,22 +3068,35 @@ const tonsPorBodega=()=>{const t={};(state.d?state.d.turnos:[]).forEach(x=>x.ton
 const fe2=n=>n.toFixed(2).replace('.',',');
 function factores(){const t=tonsPorBodega(),B=Math.max(7,state.nBod||7),o=[];
   for(let b=1;b<=B;b++){const c=numTons(state.v['cub'+b]);if(c&&t[b])o.push({b,c,t:t[b],fe:c/t[b]});}return o;}
+const planBod=b=>numTons(state.v['pb'+b+'plan']);
+function cerBodega(b){let c='';turnosOrden().forEach(t=>t.tons.forEach(x=>{if(x.bodega===b)c=cerDe(x);}));return c;}
 function factorTxt(){const l=factores();return l.length?l.map(x=>`#${x.b}: ${fe2(x.fe)}`).join(' · '):S(state.v.factor);}
 function bloqueCubicaje(host){
-  const B=Math.max(7,state.nBod||7),box=document.createElement('div');box.className='df w';box.dataset.id='cubicaje';
-  box.innerHTML=`<span class="l">Factor de estiba <small>· cargá el cubicaje de cada bodega (del plano) y se calcula solo: cubicaje ÷ toneladas cargadas</small></span>
+  const B=Math.max(7,state.nBod||7),mc=multiCer(),box=document.createElement('div');box.className='df w';box.dataset.id='cubicaje';
+  box.innerHTML=`<span class="l">Por bodega <small>· plan de carga y cubicaje (el que da el capitán). Saldo = plan − cargado · Factor de estiba = cubicaje ÷ total de la bodega</small></span>
     <div class="cubg" style="--nb:${B}"></div>
     <div class="cubres"></div>
-    <details class="cubman"><summary>No tengo el cubicaje: escribirlo a mano</summary><input aria-label="Factor de estiba a mano" placeholder="ej. #1: 151,36 · #2: 48,30"></details>`;
+    <details class="cubman"><summary>No tengo el cubicaje: escribir el factor a mano</summary><input aria-label="Factor de estiba a mano" placeholder="ej. #1: 46,39 · #2: 72,73"></details>`;
   const g=box.querySelector('.cubg'),res=box.querySelector('.cubres'),man=box.querySelector('.cubman input');
-  for(let b=1;b<=B;b++){const c=document.createElement('label');c.className='cub';
-    c.innerHTML=`<span>#${b}</span><input inputmode="decimal" aria-label="Cubicaje bodega ${b}" placeholder="—"><small data-fe="${b}"></small>`;
-    const i=c.querySelector('input');i.value=S(state.v['cub'+b]);i.addEventListener('input',()=>{state.v['cub'+b]=S(i.value);pinta();refresh();});g.appendChild(c);}
+  for(let b=1;b<=B;b++){const c=document.createElement('div');c.className='cub';const cb=mc?cerBodega(b):'';
+    c.innerHTML=`<span>#${b}${cb?` <i class="cc c${cerIdx(cb)}">${esc(cb)}</i>`:''}</span>
+      <label>Plan<input inputmode="decimal" data-k="plan" aria-label="Plan de carga bodega ${b}" placeholder="—"></label>
+      <small data-sal="${b}"></small>
+      <label>Cubicaje<input inputmode="decimal" data-k="cub" aria-label="Cubicaje bodega ${b}" placeholder="—"></label>
+      <small data-fe="${b}"></small>`;
+    const [ip,ic]=c.querySelectorAll('input');ip.value=S(state.v['pb'+b+'plan']);ic.value=S(state.v['cub'+b]);
+    ip.addEventListener('input',()=>{const sum=()=>{let s=0;for(let k=1;k<=9;k++)s+=planBod(k)||0;return s;},antes=sum();
+      state.v['pb'+b+'plan']=S(ip.value);const pt=numTons(state.v.planoTotal);if(!multiCer()&&(!pt||Math.abs(pt-antes)<.01))state.v.planoTotal=nAR0(sum());
+      syncPlanoTotal();pinta();refresh();});
+    ic.addEventListener('input',()=>{state.v['cub'+b]=S(ic.value);pinta();refresh();});g.appendChild(c);}
   man.value=S(state.v.factor);man.addEventListener('input',()=>{state.v.factor=man.value;refresh();pinta();});
   const pinta=()=>{const t=tonsPorBodega(),l=factores();
+    g.querySelectorAll('[data-sal]').forEach(s=>{const b=+s.dataset.sal,p=planBod(b),n=t[b]||0;
+      s.innerHTML=`Cargado ${n?fmtTons(n):'—'}`+(p?`<br><b class="${p-n<0?'neg':''}">Saldo ${fmtTons(p-n)}</b>`:'');});
     g.querySelectorAll('[data-fe]').forEach(s=>{const b=+s.dataset.fe,c=numTons(state.v['cub'+b]);
       s.textContent=!c?'':!t[b]?'sin carga':'FE '+fe2(c/t[b]);s.classList.toggle('ok',!!(c&&t[b]));});
-    res.innerHTML=l.length?`En la planilla sale: <b>${esc(factorTxt())}</b>`:(S(state.v.factor)?`En la planilla sale: <b>${esc(S(state.v.factor))}</b>`:'Todavía no hay cubicajes cargados.');
+    let sp=0;for(let b=1;b<=B;b++)sp+=planBod(b)||0;
+    res.innerHTML=(sp?`Plan sumando bodegas: <b>${fmtTons(sp)} t</b> · `:'')+(l.length?`Factor de estiba en la planilla: <b>${esc(factorTxt())}</b>`:(S(state.v.factor)?`Factor de estiba en la planilla: <b>${esc(S(state.v.factor))}</b>`:'Sin cubicajes todavía.'));
     box.querySelector('.cubman').hidden=!!l.length&&!S(state.v.factor);};
   pinta();host.appendChild(box);
 }
@@ -3086,7 +3105,7 @@ function renderSec(forzar){
   if(!forzar&&host.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
   const s=SECC.find(x=>x.id===state.dSec)||SECC[0];$('dTit').textContent=s.t;$('dSub').textContent=s.d;host.innerHTML='';
   const v=state.v;
-  for(const id of s.f){const f=fdef(id);if(!f)continue;
+  for(const id of s.f){if(id==='factor'){bloqueCubicaje(host);continue;}const f=fdef(id);if(!f)continue;
     const box=document.createElement('div');box.className='df'+(f.wide||['exportador','cereal','observaciones','armadores'].includes(id)?' w':'');box.dataset.id=id;
     const lab=f.label.replace(/\s*\(.*\)$/,'')+(isOpt(f)?' <small>(opcional)</small>':'');
     if(id==='unidad'){
@@ -3137,7 +3156,7 @@ function renderSec(forzar){
     if(id==='planoTotal'&&multiCer()){box.querySelector('label').innerHTML='Grano total por plano <small>· se suma solo con el de cada cereal</small>';
       const por=porCereal(state.d.turnos),pc=document.createElement('div');pc.className='df w';pc.dataset.id='planoCer';
       pc.innerHTML=`<span class="l">Plano por cereal <small>· poné el plano o cuánto falta cargar, el otro se calcula</small></span><div class="ocert"><table><thead><tr><th>Cereal</th><th>A bordo</th><th>Por plano</th><th>Falta cargar</th></tr></thead><tbody>${cerealesBuque().map(c=>{const pl=planoDe(c),b=por.get(c)||0;
-        return `<tr data-c="${esc(c)}"><td><b>${esc(c)}</b></td><td>${fmtTons(b)} t</td><td><input inputmode="decimal" data-k="p" placeholder="cargar" aria-label="Plano de ${esc(c)}" value="${esc(S(v[kPlano(c)]))}"></td><td><input inputmode="decimal" data-k="r" placeholder="—" aria-label="Falta cargar de ${esc(c)}" class="${pl&&pl<b?'neg':''}" value="${pl?nAR0(pl-b):''}"></td></tr>`;}).join('')}</tbody></table></div>`;
+        return `<tr data-c="${esc(c)}"><td><b>${esc(c)}</b></td><td>${fmtTons(b)} t</td><td><input inputmode="decimal" data-k="p" placeholder="cargar" aria-label="Plano de ${esc(c)}" value="${esc(S(v[kPlano(c)])||(planoDe(c)?nAR0(planoDe(c)):''))}"></td><td><input inputmode="decimal" data-k="r" placeholder="—" aria-label="Falta cargar de ${esc(c)}" class="${pl&&pl<b?'neg':''}" value="${pl?nAR0(pl-b):''}"></td></tr>`;}).join('')}</tbody></table></div>`;
       pc.addEventListener('change',e=>{const i=e.target.closest('input[data-k]');if(!i)return;const c=i.closest('tr').dataset.c,val=S(i.value);
         state.v[kPlano(c)]=i.dataset.k==='p'?val:(val===''?'':nAR0((numTons(val)||0)+(por.get(c)||0)));syncPlanoTotal();refresh();renderSec(true);});
       host.appendChild(pc);}
