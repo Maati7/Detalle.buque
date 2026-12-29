@@ -629,6 +629,45 @@ body:not(.vdatos) #checks{display:none!important}
 @media (max-width:900px){.mlg{grid-template-columns:minmax(0,1fr)}#mlTxt{min-height:300px}.mlf .row2{grid-template-columns:1fr 1fr}}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--harbor-2);outline-offset:2px}
+
+.otdem{border:1.5px solid var(--rule);border-radius:12px;padding:10px 12px;margin:12px 0 4px;background:#fff}
+.otdem.need{border-color:var(--bad);background:#FFF6F5;box-shadow:0 0 0 4px rgba(179,38,30,.12);animation:dempulse 1s ease 2}
+@keyframes dempulse{50%{box-shadow:0 0 0 8px rgba(179,38,30,.06)}}
+.otdem.no{border-color:#9FD1B5;background:#F5FBF8}
+.otdem .dh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.otdem .di{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--bad-bg);color:var(--bad);font-size:13px}
+.otdem .dh b{font:700 19px/1.1 "Barlow Condensed",sans-serif;flex:1;min-width:180px}
+.otdem .dqs{display:flex;border:1.5px solid var(--rule);border-radius:10px;overflow:hidden}
+.otdem .dqs button{border:0;background:#fff;padding:7px 16px;font:600 15px Barlow,sans-serif;color:var(--ink);cursor:pointer}
+.otdem .dqs button+button{border-left:1.5px solid var(--rule)}
+.otdem .dqs button[aria-pressed="true"][data-q="no"]{background:var(--ok);color:#fff}
+.otdem .dqs button[aria-pressed="true"][data-q="si"]{background:var(--bad);color:#fff}
+.otdem .dqs button:disabled{opacity:.4;cursor:default}
+.otdem .dmsg{margin:8px 0 0;color:var(--bad);font-weight:600;font-size:14px}
+.otdem .dok{margin:6px 0 0;color:var(--ok);font-weight:600;font-size:14px}
+.otdem .dl{margin-top:8px;display:grid;gap:4px}
+.otdem .dl>div{display:flex;align-items:center;gap:10px;background:var(--bad-bg);border-radius:8px;padding:5px 10px;font-size:15px}
+.otdem .dl .dt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.otdem .dl .dm{flex:1;color:#5b2a26}
+.otdem .dl button{border:0;background:none;color:var(--bad);font-size:15px;cursor:pointer}
+.otdem .dadd{margin-top:10px;border-top:1px dashed var(--rule);padding-top:10px}
+.otdem .dmot{display:flex;flex-wrap:wrap;gap:6px}
+.otdem .dmot button{border:1.5px solid var(--rule);background:#fff;border-radius:16px;padding:4px 11px;font:600 14px Barlow,sans-serif;color:var(--ink);cursor:pointer}
+.otdem .dmot button[aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:#fff}
+.otdem .doi{margin-top:8px;width:100%;font:500 16px Barlow,sans-serif;border:1.5px solid var(--rule);border-radius:8px;padding:7px 10px}
+.otdem .dw{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:8px}
+.otdem .dw label{display:grid;gap:3px;font-size:13px;color:var(--steel);font-weight:600}
+.otdem .dw input{width:110px;font:600 17px Barlow,sans-serif;border:1.5px solid var(--rule);border-radius:8px;padding:7px 10px}
+.otdem .dw .btn{padding:9px 16px}
+.otdem .derr{margin:6px 0 0;color:var(--bad);font-size:14px;font-weight:600}
+.olist td i.tdm{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--bad)}
+.olist td i.tdq{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:#9A6200}
+.osd{background:#FFF6F5;border:1.5px solid #F0B8B3;border-left:6px solid var(--bad);border-radius:12px;padding:10px 12px}
+.osd .h{color:var(--bad);display:flex;gap:8px;align-items:center}.osd .h b{font:700 18px/1.1 "Barlow Condensed",sans-serif}
+.osd p{margin:3px 0 6px;font-size:14px;color:var(--steel)}
+.osd .ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.osd .ch button{border:1px dashed #E59A93;background:#fff;border-radius:14px;padding:3px 10px;font:600 14px Barlow,sans-serif;color:var(--bad);cursor:pointer}
+.osd .ch span{font-size:13px;color:var(--bad);font-weight:600}
+.bcard .fdem{margin-top:6px;font-size:14px;font-weight:600;color:var(--bad);background:var(--bad-bg);border-radius:8px;padding:3px 8px;display:inline-block}
 </style>
 </head>
 <body>
@@ -712,7 +751,7 @@ body:not(.vdatos) #checks{display:none!important}
           <div class="orun" id="opRun" hidden><span class="oi">⏸</span><div><b>Demora en curso</b><br><span id="opRunTxt"></span></div><span class="t" id="opRunT"></span></div>
           <button class="btn red full" id="opRunFin" hidden>Terminó la demora · ahora</button>
           <button class="onext" id="opNext"><span class="oi" id="opNextI">⚓</span><span><b id="opNextT"></b><small id="opNextS"></small></span></button>
-          <div class="ofalta" id="opFalta" hidden></div>
+          <div class="ofalta" id="opFalta" hidden></div><div class="osd" id="opSinDem" hidden></div>
           <div class="oacts"><button class="oact" id="opTurnoBtn"><span>⚖️</span>Cargar turno</button><button class="oact red" id="opDemBtn"><span>⏸</span>Demora</button></div>
           <div class="otl" id="opTl"></div>
           <div class="omini"><button class="link" id="opHist">Historial de cambios</button><button class="link" id="opDatos">Datos del buque ›</button></div>
@@ -735,6 +774,7 @@ body:not(.vdatos) #checks{display:none!important}
               </div>
               <div class="obyexp" id="otByExp" hidden></div><div class="ocert" id="otByCer" hidden></div>
               <div class="orow2"><label>Observaciones<input id="otObs" placeholder="opcional"></label><label>Manos<input id="otManos" inputmode="numeric" placeholder="—"></label></div>
+              <div class="otdem" id="otDem"></div>
               <div class="obar"><button class="btn" id="otSave">Guardar turno</button><button class="btn alt" id="otSaveCq">Guardar y ver el cuadro</button><button class="btn alt" id="otSaveMail">✉ Guardar y armar el mail</button><button type="button" class="btn alt" id="otSin" hidden>No hubo carga en este turno</button><button type="button" class="link odel" id="otDel" hidden>Borrar este turno</button><span class="ohint">Enter pasa a la bodega siguiente</span></div>
               <div class="olist" id="otList"></div>
             </div>
@@ -2584,6 +2624,7 @@ function renderLista(){
       ${datos.length?`<div class="r2">${datos.map(([k,v])=>`<span>${k} <b>${esc(v)}</b></span>`).join('')}</div>`:''}
       ${(()=>{if(term)return '';const fl=turnosFaltantes(x.v,(x.d||{}).turnos,x.estado);if(!fl.length)return '';
         return `<div class="falt">Falta cargar ${fl.length===1?'el turno':fl.length+' turnos:'} ${fl.slice(0,2).map(g=>`${g.t} del ${fCorta(g.f)}`).join(', ')}${fl.length>2?'…':''}</div>`;})()}
+      ${(()=>{if(term)return '';const s=turnosSinDem(x.d).length;return s?`<div class="fdem">⏸ ${s} turno${s>1?'s':''} sin revisar demoras</div>`:'';})()}
       <div class="upd">${x.updatedBy?'Último cambio: '+esc(x.updatedBy)+', ':''}${hace(x.updatedAt)}</div></button>`;};
   const op=L.filter(x=>x.estado!=='Terminado'),te=L.filter(x=>x.estado==='Terminado').slice(0,40);
   $('nOper').textContent=op.length;$('nTerm').textContent=L.filter(x=>x.estado==='Terminado').length;
@@ -2995,6 +3036,7 @@ function opCerrar(){op.open=false;document.body.style.overflow='';if($('opsR'))p
 function pintarPanel(){$('opPT').hidden=op.panel!=='turno';$('opPD').hidden=op.panel!=='dem';$('opsR').classList.toggle('open',op.open);
   $('opTurnoBtn').classList.toggle('on',op.panel==='turno');$('opDemBtn').classList.toggle('on',op.panel==='dem');}
 $('opTurnoBtn').addEventListener('click',()=>opAbrir('turno'));
+$('opSinDem').addEventListener('click',e=>{const b=e.target.closest('button[data-tf]');if(!b)return;opAbrir('turno');cargarBorrador(b.dataset.tf,b.dataset.tt);setTimeout(()=>$('otDem').scrollIntoView({behavior:'smooth',block:'center'}),150);});
 $('opFalta').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;opAbrir('turno');cargarBorrador(b.dataset.f,b.dataset.t);});
 $('opDemBtn').addEventListener('click',()=>opAbrir('dem'));
 $('opDim').addEventListener('click',opCerrar);
@@ -3009,6 +3051,37 @@ function turnoSugerido(){
   if(fin===0)return {f:addDia(fechaHoy(),-1),t:'18 a 24'};
   return {f:fechaHoy(),t:`${pad(fin-6)} a ${pad(fin)}`};
 }
+/* ---- demoras dentro del turno ---- */
+function demsTurno(f,tt,lista){const [a,b]=rangoTurno({turno:tt});return (lista||state.d.demList).filter(x=>x.on!==false&&x.fecha===f&&x.desde&&toMin(x.desde)>=a&&toMin(x.desde)<b).sort((x,y)=>toMin(x.desde)-toMin(y.desde));}
+function turnosSinDem(d){d=d||state.d;if(!d||!d.turnos)return [];return d.turnos.filter(t=>t.total>0&&!t.sinDem&&!demsTurno(t.fecha,t.turno,d.demList||[]).length);}
+function pintarDemTurno(){
+  const d=op.t,box=$('otDem');if(!d)return;const l=demsTurno(d.f,d.t),[a]=rangoTurno({turno:d.t});
+  if(l.length)d.dq='si';
+  box.className='otdem'+(d.need&&!(d.dq==='no'||l.length)?' need':'')+(d.dq==='no'?' no':'')+(l.length?' con':'');
+  box.innerHTML=`<div class="dh"><span class="di">⏸</span><b>${l.length?`Demoras en este turno (${l.length})`:'¿Hubo demoras en este turno?'}</b>
+      <div class="dqs"><button type="button" data-q="no" aria-pressed="${d.dq==='no'}" ${l.length?'disabled':''}>No hubo</button><button type="button" data-q="si" aria-pressed="${d.dq==='si'}">Sí, hubo</button></div></div>
+    ${d.need&&!(d.dq==='no'||l.length)?`<p class="dmsg">${d.dq==='si'?'Agregá la demora (motivo, desde y hasta) o marcá «No hubo».':'Antes de guardar, marcá si hubo demoras en este turno.'}</p>`:''}
+    ${l.length?`<div class="dl">${l.map(x=>`<div><span class="dt">${hmTxt(x.desde)} a ${x.live?'(en curso)':hmTxt(x.hasta)}</span><span class="dm">${esc(S(x.motivo))}</span><button type="button" data-del="${state.d.demList.indexOf(x)}" aria-label="Borrar demora">✕</button></div>`).join('')}</div>`:''}
+    ${d.dq==='si'?`<div class="dadd"><div class="dmot">${MOTIVOS.map((m,i)=>`<button type="button" data-m="${i}" aria-pressed="${d.dm===i}">${esc(m[0])}</button>`).join('')}</div>
+      ${d.dm===MOTIVOS.length-1?'<input class="doi" id="otDemOtro" placeholder="Escribí el motivo">':''}
+      <div class="dw"><label>Desde<input id="otDemD" placeholder="${pad(a/60)}:00"></label><label>Hasta<input id="otDemH" placeholder="hh:mm"></label><button type="button" class="btn red" id="otDemAdd">Agregar demora</button></div>
+      <p class="derr" id="otDemErr" hidden></p></div>`:''}
+    ${d.dq==='no'?'<p class="dok">✓ Sin demoras en este turno.</p>':''}`;
+}
+$('otDem').addEventListener('click',e=>{const d=op.t;if(!d)return;const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.q){d.dq=b.dataset.q;pintarDemTurno();if(d.dq==='si'){const i=$('otDemD');if(i)i.focus();}return;}
+  if(b.dataset.m!=null){d.dm=+b.dataset.m;const ds=$('otDemD')?$('otDemD').value:'',hs=$('otDemH')?$('otDemH').value:'';pintarDemTurno();$('otDemD').value=ds;$('otDemH').value=hs;if($('otDemOtro'))$('otDemOtro').focus();else if(!ds)$('otDemD').focus();return;}
+  if(b.dataset.del!=null){const x=state.d.demList[+b.dataset.del];if(!x)return;const i=state.d.demList.indexOf(x);state.d.demList.splice(i,1);state.demVer=(state.demVer||0)+1;refresh();guardar();pintarDemTurno();
+    toastUndo('Demora borrada.',()=>{state.d.demList.splice(i,0,x);state.demVer=(state.demVer||0)+1;refresh();guardar();pintarDemTurno();});return;}
+  if(b.id==='otDemAdd'){const err=t=>{$('otDemErr').textContent=t;$('otDemErr').hidden=false;};
+    if(d.dm==null)return err('Elegí el motivo.');const motivo=MOTIVOS[d.dm][1]||S(($('otDemOtro')||{}).value).toLowerCase();if(!motivo)return err('Escribí el motivo.');
+    const desde=hora24($('otDemD').value),hasta=hora24($('otDemH').value);
+    if(!desde)return err('La hora «Desde» no es válida. Usá 24 hs, por ejemplo 08:35.');if(!hasta)return err('Poné la hora «Hasta» (si sigue parada, usá el botón «Demora» de la izquierda).');
+    const [a,z]=rangoTurno({turno:d.t});if(toMin(desde)<a||toMin(desde)>=z)return err(`«Desde» tiene que estar dentro del turno ${d.t}.`);
+    const x={fecha:d.f,desde,hasta,motivo,on:true};state.d.demList.push(x);state.demVer=(state.demVer||0)+1;refresh();guardar();d.dm=null;d.need=false;pintarDemTurno();
+    toastUndo(`Demora agregada: ${desde} a ${hasta}`,()=>{const i=state.d.demList.indexOf(x);if(i>=0)state.d.demList.splice(i,1);state.demVer=(state.demVer||0)+1;refresh();guardar();pintarDemTurno();});}
+});
+$('otDem').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();if(e.target.id==='otDemD')$('otDemH').focus();else $('otDemAdd').click();}});
 function cargarBorrador(f,t){
   const ex=buscarTurno(f,t),B=state.nBod||7,vals={};let on;
   if(ex){ex.tons.forEach(x=>vals[x.bodega]=x.tons);on=new Set(ex.tons.map(x=>x.bodega));}
@@ -3019,11 +3092,11 @@ function cargarBorrador(f,t){
   const cer={};if(multiCer()){turnosOrden().filter(x=>!ex||x!==ex).filter(x=>claveT(x.fecha,x.turno)<claveT(f,t)).forEach(x=>x.tons.forEach(y=>{if(y.cer)cer[y.bodega]=cerDe(y);}));
     if(!Object.keys(cer).length)turnosOrden().forEach(x=>x.tons.forEach(y=>{if(y.cer)cer[y.bodega]=cerDe(y);}));
     if(ex)ex.tons.forEach(y=>{if(y.cer)cer[y.bodega]=cerDe(y);});}
-  op.t={f,t:turnoNorm(t),vals,on,cer,obs:ex?S(ex.obs):'',manos:ex&&ex.manos!=null?String(ex.manos):(last&&last.manos!=null?String(last.manos):''),exp,ex:!!ex};
+  op.t={f,t:turnoNorm(t),dq:ex&&ex.sinDem?'no':null,dm:null,need:false,vals,on,cer,obs:ex?S(ex.obs):'',manos:ex&&ex.manos!=null?String(ex.manos):(last&&last.manos!=null?String(last.manos):''),exp,ex:!!ex};
   pintarTurno();
 }
 function pintarTurno(){
-  const d=op.t,B=state.nBod||7;$('otDel').hidden=!d.ex;$('otSin').hidden=d.ex||!turnosFaltantes(state.v,state.d.turnos,state.v.estado).some(g=>g.f===d.f&&g.t===d.t);
+  const d=op.t,B=state.nBod||7;pintarDemTurno();$('otDel').hidden=!d.ex;$('otSin').hidden=d.ex||!turnosFaltantes(state.v,state.d.turnos,state.v.estado).some(g=>g.f===d.f&&g.t===d.t);
   $('otFecha').value=d.f;
   $('otSeg').innerHTML=TURNOS4.map(t=>`<button type="button" data-t="${t}" class="${t===d.t?'on':''}" aria-pressed="${t===d.t}">${t}${buscarTurno(d.f,t)?'<span class="dot" title="Ya cargado"></span>':''}</button>`).join('');
   const ex=$('otEx');ex.hidden=!d.ex;ex.className='onote ya';ex.textContent=d.ex?'Este turno ya estaba cargado: lo que cambies lo corrige.':'';
@@ -3084,9 +3157,12 @@ function guardarTurno(verCuadro){
   const d=op.t,mc=multiCer(),cers=cerealesBuque(),tons=[...d.on].filter(b=>d.vals[b]).sort((a,b)=>a-b).map(b=>mc?{bodega:b,tons:d.vals[b],cer:(d.cer||{})[b]||cers[0]}:{bodega:b,tons:d.vals[b]});
   let t=buscarTurno(d.f,d.t);
   if(!tons.length&&!t){toast('Cargá las toneladas de al menos una bodega.');return;}
+  const dl=demsTurno(d.f,d.t);
+  if(tons.length&&!dl.length&&d.dq!=='no'){d.need=true;pintarDemTurno();$('otDem').scrollIntoView({behavior:'smooth',block:'center'});
+    toast(d.dq==='si'?'Agregá la demora o marcá «No hubo».':'Antes de guardar: ¿hubo demoras en este turno?');return;}
   const antes=JSON.parse(JSON.stringify(state.d.turnos));
   if(!t){t={fecha:d.f,turno:d.t,tons:[],total:0,manos:null,exp:d.exp,obs:''};state.d.turnos.push(t);}
-  t.turno=d.t;t.tons=tons;t.obs=S(d.obs);if(expsBuque().length>1)t.exp=S(d.exp).toUpperCase();const m=parseInt(d.manos);t.manos=isNaN(m)?null:m;
+  t.turno=d.t;t.tons=tons;t.obs=S(d.obs);if(!dl.length&&d.dq==='no')t.sinDem=true;else delete t.sinDem;if(expsBuque().length>1)t.exp=S(d.exp).toUpperCase();const m=parseInt(d.manos);t.manos=isNaN(m)?null:m;
   recalcTurnos();renderTurnosEdit();refresh();guardar();
   d.ex=true;pintarTurno();
   toastUndo(`Turno ${d.t} del ${fdm(d.f)} guardado: ${fmtTons(t.total)} t`,()=>{state.d.turnos=antes;recalcTurnos();renderTurnosEdit();refresh();guardar();cargarBorrador(d.f,d.t);});
@@ -3120,7 +3196,7 @@ function renderListaTurnos(){
     const t=it.t;bordo+=t.total;const nxi=items[i+1],nx=nxi?(nxi.t||{fecha:nxi.g.f}):null;
     const tb=b=>{const x=t.tons.find(y=>y.bodega===b);if(x)totB[b]=(totB[b]||0)+x.tons;return x;};
     const celdaT=x=>x?`<td>${fmtTons(x.tons)}${mcL?`<i class="lc c${cerIdx(cerDe(x))}">${esc(cerDe(x))}</i>`:''}</td>`:'<td class="z">—</td>';
-    rows+=`<tr class="t${t.total?'':' sc'}${claveT(t.fecha,t.turno)===cur?' on':''}" data-f="${t.fecha}" data-t="${esc(turnoNorm(t.turno))}" title="Tocá para corregir este turno"><td>${fdm(t.fecha)}</td><td>${esc(turnoNorm(t.turno))}</td>${multi?`<td class="e">${esc(S(t.exp)||expsBuque()[0])}</td>`:''}${Array.from({length:B},(_,k)=>celdaT(tb(k+1))).join('')}<td class="tb">${t.total?fmtTons(t.total):'Sin carga'}</td><td>${fmtTons(bordo)}</td><td><div class="ac"><button type="button" data-ed>Editar</button>${t.total?'<button type="button" data-cq>Cuadro</button><button type="button" data-ml>Mail</button>':''}</div></td></tr>`;
+    rows+=`<tr class="t${t.total?'':' sc'}${claveT(t.fecha,t.turno)===cur?' on':''}" data-f="${t.fecha}" data-t="${esc(turnoNorm(t.turno))}" title="Tocá para corregir este turno"><td>${fdm(t.fecha)}</td><td>${esc(turnoNorm(t.turno))}</td>${multi?`<td class="e">${esc(S(t.exp)||expsBuque()[0])}</td>`:''}${Array.from({length:B},(_,k)=>celdaT(tb(k+1))).join('')}<td class="tb">${t.total?fmtTons(t.total):'Sin carga'}</td><td>${fmtTons(bordo)}${(()=>{if(!t.total)return '';const n=demsTurno(t.fecha,t.turno).length;return n?`<i class="tdm">⏸ ${n}</i>`:t.sinDem?'':'<i class="tdq">¿demoras?</i>';})()}</td><td><div class="ac"><button type="button" data-ed>Editar</button>${t.total?'<button type="button" data-cq>Cuadro</button><button type="button" data-ml>Mail</button>':''}</div></td></tr>`;
     if(!nx||nx.fecha!==t.fecha){const dia=ts.filter(x=>x.fecha===t.fecha).reduce((s,x)=>s+x.total,0);
       rows+=`<tr class="d"><td colspan="${2+(multi?1:0)+B}">Total del ${fdm(t.fecha)}</td><td>${fmtTons(dia)}</td><td colspan="2"></td></tr>`;}});
   rows+=`<tr class="g"><td colspan="${2+(multi?1:0)}">Por bodega</td>${Array.from({length:B},(_,k)=>celda(totB[k+1])).join('')}<td>${fmtTons(bordo)}</td><td colspan="2"></td></tr>`;
@@ -3212,6 +3288,8 @@ function renderOps(){
   else{$('opNextI').textContent='✔';$('opNextT').textContent='Buque terminado';$('opNextS').textContent='Si hace falta corregir algo, usá la lista de abajo';}
   const fl=turnosFaltantes(state.v,state.d.turnos,state.v.estado);$('opFalta').hidden=!fl.length;
   if(fl.length)$('opFalta').innerHTML=`<b>Falta cargar ${fl.length===1?'1 turno':fl.length+' turnos'}</b><div class="ch">${fl.slice(0,12).map(g=>`<button type="button" data-f="${g.f}" data-t="${g.t}">${fdm(g.f)} · ${g.t}</button>`).join('')}${fl.length>12?`<span>y ${fl.length-12} más</span>`:''}</div>`;
+  const sd=turnosSinDem();$('opSinDem').hidden=!sd.length;
+  if(sd.length)$('opSinDem').innerHTML=`<div class="h">⏸<b>${sd.length===1?'1 turno sin revisar demoras':sd.length+' turnos sin revisar demoras'}</b></div><p>Abrí cada uno y marcá si hubo demoras (o «No hubo»).</p><div class="ch">${sd.slice(0,10).map(t=>`<button type="button" data-tf="${t.fecha}" data-tt="${esc(turnoNorm(t.turno))}">${fdm(t.fecha)} · ${esc(turnoNorm(t.turno))}</button>`).join('')}${sd.length>10?`<span>+${sd.length-10}</span>`:''}</div>`;
   renderTimeline();
   if(!op.t){const s=turnoSugerido();cargarBorrador(s.f,s.t);}else if(!$('opPT').contains(document.activeElement))sumasTurno();
   if(!$('otList').contains(document.activeElement))renderListaTurnos();
